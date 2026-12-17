@@ -49,6 +49,8 @@ The Cloudflare Pages project is `usaf-about-platform`. The current deployment wa
 
 The Workers build is a static-assets Worker named `usafbasecommandportal` on the account's `usafbasecommandportal` workers.dev subdomain, so the full URL repeats the subdomain. The bare `usafbasecommandportal.workers.dev` is the account subdomain, not a Worker route. `worker/deploy.sh` rebuilds and redeploys the Worker from the site files.
 
+Cloudflare account: `f842f53142de75de54359f2e99a1a2dc` (`Usafbasecommandportal@gmail.com's Account`). Dashboard: `https://dash.cloudflare.com/f842f53142de75de54359f2e99a1a2dc`.
+
 ## Run locally
 
 From this directory:

@@ -1,3 +1,4 @@
+account_id = "f842f53142de75de54359f2e99a1a2dc"
 name = "usafbasecommandportal"
 main = "worker.js"
 compatibility_date = "2026-12-17"
