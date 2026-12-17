@@ -1,2 +1,84 @@
-# USAF
-U.S. Air Force ABOUT Mission Vision History EXPERIENCE THE AIR FORCE
+# U.S. Air Force — About Us
+
+A static, responsive reconstruction of the U.S. Air Force **About Us** page, built from the public content on [af.mil](https://www.af.mil/About-Us/). The site includes the page's core values, heritage, mission and vision, senior leaders, leadership news, featured links, and the "Engage On" explainer, plus supporting pages for Mission & Vision, History, and Experience the Air Force.
+
+No framework or build step is required: the site is plain HTML, CSS, and JavaScript, and can be served from any static host.
+
+## Pages
+
+| File | Purpose |
+| --- | --- |
+| `index.html` | About Us front page, including the video feature near the top |
+| `mission-vision.html` | Mission, vision, core values, and the five core functions |
+| `history.html` | Our heritage overview with links to the official Air Force history site |
+| `experience.html` | Ways to serve: active duty, Air Force Reserve, Air National Guard, and civilian service |
+
+## Front-page video
+
+The first screen includes a **Watch the message** call to action, and the video section sits immediately below the hero. The player uses the DVIDS HLS stream and [hls.js](https://github.com/video-dev/hls.js/) (`assets/js/hls.min.js`).
+
+To swap the video, edit `VIDEO_SOURCE` in `assets/js/main.js`:
+
+```js
+var VIDEO_SOURCE = 'https://api.dvidshub.net/hls/video/791123.m3u8?api_key=REDACTED';
+```
+
+The same value is applied to the player and the "Open the direct stream" link. The browser requires a user gesture before HLS playback will start, which is normal for autoplay policies.
+
+Browsers without HLS support (and without native HLS) show a fallback message. The stream remains the source of truth; no video file is bundled.
+
+## Run locally
+
+From this directory:
+
+```bash
+python3 -m http.server 8080
+```
+
+Then open <http://127.0.0.1:8080/>. Any static file server works (`npx serve`, `php -S`, S3, GitHub Pages, etc.).
+
+## Project structure
+
+```text
+.
+├── index.html
+├── mission-vision.html
+├── history.html
+├── experience.html
+├── assets/
+│   ├── css/styles.css
+│   ├── js/main.js
+│   ├── js/hls.min.js
+│   └── usaf-mark.svg
+├── images/
+│   └── official U.S. Air Force photographs downloaded from media.defense.gov
+├── reference/
+│   └── af-mil-about/          captured page HTML, text, links, and screenshot
+└── LICENSE
+```
+
+## Source capture
+
+The live page snapshot is preserved in `reference/af-mil-about/`:
+
+- `page.html` — the saved DOM of the About Us page
+- `page.txt` — extracted visible text
+- `links.json` — 77 links and their destinations
+- `page.png` — full-page screenshot
+- `portal.css`, `af3.css` — attempted CSS fetches (blocked by the site's WAF; not used by the build)
+
+The browser session used for this task contained only the About Us tab; there were no other tabs or pages to capture.
+
+## Customizing
+
+- **Colors and type:** edit the CSS variables at the top of `assets/css/styles.css` (`--af-blue`, `--af-red`, `--af-gold`, `--ink`, etc.).
+- **Content:** edit the HTML directly. The page is semantic and uses a skip link, landmarks, descriptive image alt text, and visible focus styles.
+- **Images:** replace files in `images/` and update the `src` attributes. Keep the dimensions in the `width`/`height` attributes where present to limit layout shift.
+- **Nav:** update the links in each page's header. The mobile menu is handled by `assets/js/main.js`.
+
+## Notes
+
+- This is an independent reconstruction for demonstration/reference. It is not an official U.S. Air Force website.
+- U.S. Government works and the photographs used here are generally public domain; check each source before commercial use.
+- The repository is licensed under AGPL-3.0 (see `LICENSE`).
+- The video stream is hosted by DVIDS and may require network access; it is not embedded locally.
