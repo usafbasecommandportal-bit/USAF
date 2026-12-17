@@ -65,51 +65,60 @@
         window.__hlsErrors = [];
         var hlsRetries = 0;
         var fallbackStarted = false;
+        var retryTimer = null;
         hls.loadSource(source);
         hls.attachMedia(video);
-        hls.on(Hls.Events.ERROR, function (event, data) {
-          if (window.__hlsErrors) window.__hlsErrors.push(data);
-          if (!data || !data.fatal) return;
 
+        function ensureNote() {
           var note = player.querySelector('.video-error-note');
           if (!note) {
             note = document.createElement('p');
             note.className = 'video-caption video-error-note';
             player.appendChild(note);
           }
+          return note;
+        }
 
-          if (hlsRetries < 1 && (data.type === Hls.ErrorTypes.NETWORK_ERROR || data.type === Hls.ErrorTypes.MSE_ERROR)) {
-            hlsRetries++;
-            note.textContent = 'The video is retrying to load…';
-            hls.startLoad();
-            return;
-          }
+        function addDvidslink(note) {
+          note.textContent = 'The video could not be loaded. ';
+          var link = document.createElement('a');
+          link.href = DVIDS_PAGE;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = 'Watch it on DVIDS';
+          note.appendChild(link);
+        }
 
-          if (fallbackStarted) {
-            note.textContent = 'The video could not be loaded. ';
-            var link = document.createElement('a');
-            link.href = DVIDS_PAGE;
-            link.target = '_blank';
-            link.rel = 'noopener noreferrer';
-            link.textContent = 'Watch it on DVIDS';
-            note.appendChild(link);
-            return;
-          }
-
+        function startFallback() {
+          if (fallbackStarted) return;
           fallbackStarted = true;
+          if (retryTimer) clearTimeout(retryTimer);
+          var note = ensureNote();
           note.textContent = 'The HLS stream could not be loaded. Playing the direct video fallback…';
           video.src = FALLBACK_VIDEO;
           video.load();
           video.addEventListener('error', function onVideoError() {
             video.removeEventListener('error', onVideoError);
-            note.textContent = 'The video could not be loaded. ';
-            var fallbackLink = document.createElement('a');
-            fallbackLink.href = DVIDS_PAGE;
-            fallbackLink.target = '_blank';
-            fallbackLink.rel = 'noopener noreferrer';
-            fallbackLink.textContent = 'Watch it on DVIDS';
-            note.appendChild(fallbackLink);
+            addDvidslink(note);
           }, {once: true});
+        }
+
+        hls.on(Hls.Events.ERROR, function (event, data) {
+          if (window.__hlsErrors) window.__hlsErrors.push(data);
+          if (!data || !data.fatal) return;
+
+          if (hlsRetries < 1 && (data.type === Hls.ErrorTypes.NETWORK_ERROR || data.type === Hls.ErrorTypes.MSE_ERROR)) {
+            hlsRetries++;
+            var retryNote = ensureNote();
+            retryNote.textContent = 'The video is retrying to load…';
+            hls.startLoad();
+            retryTimer = setTimeout(function () {
+              if (video.readyState < 2) startFallback();
+            }, 6000);
+            return;
+          }
+
+          startFallback();
         });
       } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
         video.src = source;
@@ -117,7 +126,13 @@
         player.classList.add('has-error');
         var fallback = document.createElement('p');
         fallback.className = 'video-caption';
-        fallback.textContent = 'This browser cannot play the HLS stream. Use a modern browser or the direct stream link.';
+        fallback.textContent = 'This browser cannot play the HLS stream. ';
+        var fallbackLink = document.createElement('a');
+        fallbackLink.href = DVIDS_PAGE;
+        fallbackLink.target = '_blank';
+        fallbackLink.rel = 'noopener noreferrer';
+        fallbackLink.textContent = 'Watch it on DVIDS';
+        fallback.appendChild(fallbackLink);
         player.appendChild(fallback);
       }
     }
