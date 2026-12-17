@@ -39,6 +39,13 @@ Browsers without HLS support (and without native HLS) show a fallback message. T
 
 The player script is served as `assets/js/main.js?v=4`. The version query prevents a browser from reusing an older script that contains the previous error text. If you change the video or player logic, bump the `?v=` number in every page's script tag so returning visitors fetch the new file.
 
+## Hosts
+
+- **Cloudflare Pages (current):** https://usaf-about-platform.pages.dev
+- **GitHub Pages (fallback):** https://usafbasecommandportal-bit.github.io/USAF/
+
+The Cloudflare Pages project is `usaf-about-platform`. The current deployment was uploaded from this directory with `wrangler pages deploy . --project-name usaf-about-platform`; redeploying requires Cloudflare credentials for the account. Build output and CLI state under `.cloudflare/` are local and ignored.
+
 ## Run locally
 
 From this directory:
@@ -53,6 +60,7 @@ Then open <http://127.0.0.1:8080/>. Any static file server works (`npx serve`, `
 
 ```text
 .
+├── .gitignore
 ├── index.html
 ├── about.html
 ├── mission-vision.html
