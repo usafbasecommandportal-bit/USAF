@@ -44,7 +44,6 @@
   // Video source: change this URL to swap the front-page video.
   // The DVIDS embed key came from the source page; rotate it if the stream is redistributed.
   var VIDEO_SOURCE = 'https://api.dvidshub.net/hls/video/791123.m3u8?api_key=REDACTED';
-  var FALLBACK_VIDEO = 'https://d34w7g4gy10iej.cloudfront.net/video/2104/DOD_108288378/DOD_108288378-1280x720-2765k.mp4';
   var DVIDS_PAGE = 'https://www.dvidshub.net/video/791123/we-airpower-feat-csaf-gen-cq-brown-jr-video-series-official-trailer';
 
   document.querySelectorAll('.video-stream-link').forEach(function (link) {
@@ -64,7 +63,6 @@
         window.__missionHls = hls;
         window.__hlsErrors = [];
         var hlsRetries = 0;
-        var fallbackStarted = false;
         var retryTimer = null;
         hls.loadSource(source);
         hls.attachMedia(video);
@@ -89,19 +87,13 @@
           note.appendChild(link);
         }
 
-        function startFallback() {
-          if (fallbackStarted) return;
-          fallbackStarted = true;
-          if (retryTimer) clearTimeout(retryTimer);
-          var note = ensureNote();
-          note.textContent = 'The HLS stream could not be loaded. Playing the direct video fallback…';
-          video.src = FALLBACK_VIDEO;
-          video.load();
-          video.addEventListener('error', function onVideoError() {
-            video.removeEventListener('error', onVideoError);
-            addDvidslink(note);
-          }, {once: true});
+        function clearNote() {
+          var note = player.querySelector('.video-error-note');
+          if (note) note.remove();
         }
+
+        hls.on(Hls.Events.MANIFEST_PARSED, clearNote);
+        hls.on(Hls.Events.PLAYING, clearNote);
 
         hls.on(Hls.Events.ERROR, function (event, data) {
           if (window.__hlsErrors) window.__hlsErrors.push(data);
@@ -113,12 +105,18 @@
             retryNote.textContent = 'The video is retrying to load…';
             hls.startLoad();
             retryTimer = setTimeout(function () {
-              if (video.readyState < 2) startFallback();
+              if (video.readyState < 2) {
+                clearTimeout(retryTimer);
+                retryTimer = null;
+                addDvidslink(ensureNote());
+              }
             }, 6000);
             return;
           }
 
-          startFallback();
+          if (retryTimer) clearTimeout(retryTimer);
+          retryTimer = null;
+          addDvidslink(ensureNote());
         });
       } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
         video.src = source;
