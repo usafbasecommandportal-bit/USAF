@@ -29,7 +29,7 @@ The same value is applied to the player. The browser requires a user gesture bef
 
 The DVIDS URL includes a public embed key that was present in the original page. The key is required for the manifest; keep it out of screenshots and chat, and rotate it if you redistribute the stream. The project is static, so there is no server-side config for this key.
 
-Browsers without HLS support (and without native HLS) show a fallback message. The stream remains the source of truth; no video file is bundled.
+Browsers without HLS support (and without native HLS) show a fallback message. The stream remains the source of truth; no video file is bundled. If HLS fails, the player retries once and then links to the video's DVIDS page.
 
 ## Run locally
 
