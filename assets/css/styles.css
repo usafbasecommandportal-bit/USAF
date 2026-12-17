@@ -939,57 +939,153 @@ a:hover {
 }
 
 /* --------------------------------------------------------------------------
-   Video feature
+   Video band
    -------------------------------------------------------------------------- */
 
-.video-feature-grid {
-  display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
-  gap: 40px;
-  align-items: center;
-}
-
-.video-feature.section-tight {
-  padding-top: 40px;
-  padding-bottom: 56px;
-}
-
-.video-feature-copy h2 {
-  margin: 0 0 16px;
-  font-size: clamp(28px, 3.2vw, 42px);
-  line-height: 1.12;
-  color: var(--af-blue-3);
-}
-
-.video-feature-copy p {
-  margin: 0 0 16px;
-  font-size: 16px;
-  line-height: 1.65;
-  color: var(--muted);
-}
-
-.video-caption {
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.video-player-wrap {
-  padding: 12px;
+.video-band {
+  position: relative;
   background: var(--af-blue-3);
-  border: 1px solid var(--af-blue-2);
-}
-
-.video-player {
-  background: #000000;
-  aspect-ratio: 16 / 9;
+  color: #ffffff;
+  padding: 72px 0 0;
   overflow: hidden;
 }
 
-.video-player video {
+.video-band::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 6px;
+  background: linear-gradient(90deg, var(--af-red) 0 22%, var(--af-gold) 22% 42%, var(--af-blue) 42% 100%);
+  z-index: 3;
+}
+
+.video-band-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
+  gap: 48px;
+  align-items: end;
+  margin-bottom: 28px;
+}
+
+.video-band-head .eyebrow {
+  color: var(--af-gold);
+}
+
+.video-band-head h2 {
+  max-width: 900px;
+  margin: 0;
+  font-size: clamp(32px, 3.8vw, 50px);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+}
+
+.video-band-lede {
+  justify-self: end;
+  max-width: 520px;
+  margin: 0 0 7px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: #c3d0da;
+}
+
+.video-band-frame {
+  position: relative;
+  width: 100%;
+  max-height: 78vh;
+  aspect-ratio: 21 / 9;
+  overflow: hidden;
+  background: #000000;
+  box-shadow: 0 24px 64px rgba(3, 17, 29, 0.38);
+}
+
+.video-band-media {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  background: #000000;
+}
+
+.video-band-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: rgba(3, 17, 29, 0.3);
+  color: #ffffff;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 0.2s ease, opacity 0.25s ease;
+}
+
+.video-band-play:hover {
+  background: rgba(3, 17, 29, 0.18);
+}
+
+.video-band-play .play-icon {
+  display: grid;
+  place-content: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: var(--af-gold);
+  color: var(--af-blue-3);
+  font-size: 30px;
+  line-height: 1;
+  padding-left: 6px;
+  box-shadow: 0 0 0 14px rgba(255, 182, 18, 0.16);
+}
+
+.video-band-play .video-band-play-label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.65);
+}
+
+.video-band-play.is-playing {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.video-band-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 28px;
+  padding: 18px 0 28px;
+}
+
+.video-band-foot .video-caption {
+  max-width: 780px;
+  margin: 0;
+  color: #a9b8c4;
+}
+
+.video-band-note {
+  max-width: 900px;
+  margin: 0;
+  padding: 0 0 28px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #ffd6d6;
+}
+
+.video-band-note[hidden] {
+  display: none;
+}
+
+.video-band-note a {
+  color: var(--af-gold);
 }
 
 /* --------------------------------------------------------------------------
@@ -1199,6 +1295,53 @@ a:hover {
 
   .hero-cta .btn {
     width: 100%;
+  }
+}
+
+@media (max-width: 1080px) {
+  .video-band-head {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    margin-bottom: 22px;
+  }
+
+  .video-band-lede {
+    justify-self: start;
+    max-width: 660px;
+  }
+}
+
+@media (max-width: 720px) {
+  .video-band {
+    padding-top: 48px;
+  }
+
+  .video-band-head {
+    margin-bottom: 20px;
+  }
+
+  .video-band-head h2 {
+    font-size: clamp(28px, 7vw, 38px);
+  }
+
+  .video-band-frame {
+    aspect-ratio: 16 / 9;
+    max-height: none;
+  }
+
+  .video-band-play .play-icon {
+    width: 72px;
+    height: 72px;
+    font-size: 24px;
+  }
+
+  .video-band-foot {
+    display: block;
+    padding: 16px 0 24px;
+  }
+
+  .video-band-foot .video-caption {
+    margin-bottom: 10px;
   }
 }
 

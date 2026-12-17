@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Home — U.S. Air Force</title>
   <meta name="description" content="Latest news, leadership, photos, and the mission of the U.S. Air Force.">
-  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/styles.css?v=6">
+  <link rel="icon" href="assets/usaf-mark.svg" type="image/svg+xml">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -64,24 +65,28 @@
       </div>
     </section>
 
-    <section class="section section-tight video-feature" id="video" aria-labelledby="video-title">
-      <div class="wrap">
-        <div class="video-feature-grid">
-          <div class="video-feature-copy">
-            <p class="eyebrow">Watch</p>
-            <h2 id="video-title">The Air Force's new mission statement</h2>
-            <p>Watch the Air Force explain its new mission statement and what it means for the Total Force and the nation.</p>
-            <p class="video-caption">HLS stream provided by DVIDS. Controls are built into the player.</p>
-          </div>
-          <div class="video-player-wrap">
-            <div class="video-player">
-              <video id="mission-video" controls playsinline preload="metadata" poster="images/mission-statement-poster.png"></video>
+    <section class="video-band" id="video" aria-labelledby="video-title">
+          <div class="wrap video-band-head">
+            <div>
+              <p class="eyebrow">Watch the mission</p>
+              <h2 id="video-title">The Air Force's new mission statement</h2>
             </div>
-            <p class="video-caption"><span class="video-stream-link">HLS stream provided by DVIDS</span>.</p>
+            <p class="video-band-lede">Watch the Air Force explain its new mission statement and what it means for the Total Force and the nation.</p>
           </div>
-        </div>
-      </div>
-    </section>
+
+          <div class="video-band-frame">
+            <video id="mission-video" class="video-band-media" controls playsinline preload="metadata" poster="images/mission-statement-poster.png" aria-labelledby="video-title"></video>
+            <button class="video-band-play" type="button">
+              <span class="play-icon" aria-hidden="true">&#9654;</span>
+              <span class="video-band-play-label">Play the message</span>
+            </button>
+          </div>
+
+          <div class="wrap video-band-foot">
+            <p class="video-caption">Stream provided by DVIDS. Use the built-in controls to play, pause, or fullscreen.</p>
+          </div>
+          <p class="video-band-note video-error-note" role="status" hidden></p>
+        </section>
 
 <section class="section section-gray" id="values">
       <div class="wrap">
@@ -304,7 +309,7 @@
 
         <div class="subhead" id="photos">
                   <h3>AF Week in Photos</h3>
-                  <a class="read-more" href="#photos">View the latest gallery</a>
+                  <a class="read-more" href="photos.html">View the latest gallery</a>
                 </div>
 
                 <div class="photo-intro">
@@ -312,9 +317,9 @@
                 </div>
 
                 <figure class="photo-feature">
-          <img src="images/high-altitude-care.jpg" alt="Air Force Reserve Airmen treat a simulated casualty aboard an HC-130J Combat King II during Exercise Steel Knight." width="658" height="438">
-          <figcaption><strong>Photo of the Week:</strong> Air Force Reserve Airmen treat a simulated casualty aboard an HC-130J Combat King II during Exercise Steel Knight near Point Mugu, Calif.</figcaption>
-        </figure>
+                  <img src="images/high-altitude-care.jpg" alt="Air Force Reserve Airmen treat a simulated casualty aboard an HC-130J Combat King II during Exercise Steel Knight." width="658" height="438">
+                  <figcaption><strong>Photo of the Week:</strong> Air Force Reserve Airmen treat a simulated casualty aboard an HC-130J Combat King II during Exercise Steel Knight near Point Mugu, Calif.</figcaption>
+                </figure>
 
         <div class="photo-strip">
           <figure class="photo-card">
@@ -555,13 +560,13 @@
 
     <div class="footer-bottom">
       <div class="wrap">
-        <span>&copy; 2026 U.S. Air Force. Official United States Air Force Website.</span>
-        <span>Hosted by WEB.mil.</span>
+        <span>&copy; 2026 U.S. Air Force. Independent demonstration reconstruction; not an official U.S. Air Force website.</span>
+        <span>Hosted with GitHub Pages and Cloudflare Workers.</span>
       </div>
     </div>
   </footer>
 
   <script src="assets/js/hls.min.js?v=4"></script>
-<script src="assets/js/main.js?v=4"></script>
+<script src="assets/js/main.js?v=5"></script>
 </body>
 </html>

@@ -23,7 +23,9 @@ No framework or build step is required: the site is plain HTML, CSS, and JavaScr
 
 ## Front-page video
 
-The first screen includes a **Watch the message** call to action, and the video section sits immediately below the hero. The player uses the DVIDS HLS stream and [hls.js](https://github.com/video-dev/hls.js/) (`assets/js/hls.min.js`).
+The first screen includes a **Watch the message** call to action, and the video sits in a full-width cinematic band immediately below the hero. It is not a small side player: the band has a title block, a full-bleed 21:9 video frame with a play overlay, and one source/controls caption. The player uses the DVIDS HLS stream and [hls.js](https://github.com/video-dev/hls.js/) (`assets/js/hls.min.js`).
+
+Click **Play the message** to start the stream. The overlay then fades out and the browser’s native controls remain available for pause, scrub, and fullscreen. A browser requires a user gesture before playback will start, which is normal for autoplay policies.
 
 To swap the video, edit `VIDEO_SOURCE` in `assets/js/main.js`:
 
@@ -37,13 +39,13 @@ The DVIDS URL includes a public embed key that was present in the original page.
 
 Browsers without HLS support (and without native HLS) show a fallback message. The stream remains the source of truth; no video file is bundled. If HLS fails, the player retries once and then links to the video's DVIDS page.
 
-The player script is served as `assets/js/main.js?v=4`. The version query prevents a browser from reusing an older script that contains the previous error text. If you change the video or player logic, bump the `?v=` number in every page's script tag so returning visitors fetch the new file.
+The player script is served as `assets/js/main.js?v=5`. The version query prevents a browser from reusing an older script that contains the previous error text. If you change the video or player logic, bump the `?v=` number in every page's script tag so returning visitors fetch the new file.
 
 ## Hosts
 
-- **Cloudflare Pages (current):** https://usaf-about-platform.pages.dev
-- **Cloudflare Workers:** https://usafbasecommandportal.usafbasecommandportal.workers.dev
-- **GitHub Pages (fallback):** https://usafbasecommandportal-bit.github.io/USAF/
+- **GitHub Pages (primary):** https://usafbasecommandportal-bit.github.io/USAF/
+- **Cloudflare Workers (backup):** https://usafbasecommandportal.usafbasecommandportal.workers.dev
+- **Cloudflare Pages (alternate):** https://usaf-about-platform.pages.dev
 
 The Cloudflare Pages project is `usaf-about-platform`. The current deployment was uploaded from this directory with `wrangler pages deploy . --project-name usaf-about-platform`; redeploying requires Cloudflare credentials for the account. Build output and CLI state under `.cloudflare/` are local and ignored.
 

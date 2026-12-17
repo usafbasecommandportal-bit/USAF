@@ -46,54 +46,78 @@
   var VIDEO_SOURCE = 'https://api.dvidshub.net/hls/video/791123.m3u8?api_key=REDACTED';
   var DVIDS_PAGE = 'https://www.dvidshub.net/video/791123/we-airpower-feat-csaf-gen-cq-brown-jr-video-series-official-trailer';
 
-  document.querySelectorAll('.video-stream-link').forEach(function (link) {
-    link.href = VIDEO_SOURCE;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-  });
+  var band = document.querySelector('.video-band') || document.querySelector('.video-player');
+  if (band) {
+    var video = band.querySelector('video');
+    var playButton = band.querySelector('.video-band-play');
+    var note = band.querySelector('.video-error-note');
+    var label = playButton ? playButton.querySelector('.video-band-play-label') : null;
+    var wantsPlay = false;
+    var hls = null;
+    var hlsRetries = 0;
+    var retryTimer = null;
 
-  var player = document.querySelector('.video-player');
-  if (player) {
-    player.setAttribute('data-hls', VIDEO_SOURCE);
-    var video = player.querySelector('video');
-    var source = player.getAttribute('data-hls');
-    if (video && source) {
+    function showNote(message, linkHref) {
+      if (!note) {
+        note = document.createElement('p');
+        note.className = 'video-caption video-error-note';
+        band.appendChild(note);
+      }
+      note.hidden = false;
+      note.textContent = message + ' ';
+      if (linkHref) {
+        var link = document.createElement('a');
+        link.href = linkHref;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'Watch it on DVIDS';
+        note.appendChild(link);
+      }
+    }
+
+    function clearNote() {
+      if (note) note.hidden = true;
+    }
+
+    function setPlayState(playing) {
+      if (!playButton || !label) return;
+      playButton.classList.toggle('is-playing', playing);
+      playButton.disabled = playing;
+      label.textContent = playing ? 'Playing' : 'Play the message';
+    }
+
+    function attemptPlay() {
+      if (!video) return;
+      var promise = video.play();
+      if (promise && promise.catch) {
+        promise.catch(function () {
+          // If the HLS manifest has not loaded yet, MANIFEST_PARSED will retry.
+          if (!hls || hls.media) {
+            video.muted = true;
+            video.play().catch(function () {
+              showNote('The video could not be loaded.', DVIDS_PAGE);
+            });
+          }
+        });
+      }
+    }
+
+    if (video) {
       if (window.Hls && Hls.isSupported()) {
-        var hls = new Hls({ autoStartLoad: true });
+        hls = new Hls({ autoStartLoad: false });
         window.__missionHls = hls;
         window.__hlsErrors = [];
-        var hlsRetries = 0;
-        var retryTimer = null;
-        hls.loadSource(source);
+        hls.loadSource(VIDEO_SOURCE);
         hls.attachMedia(video);
 
-        function ensureNote() {
-          var note = player.querySelector('.video-error-note');
-          if (!note) {
-            note = document.createElement('p');
-            note.className = 'video-caption video-error-note';
-            player.appendChild(note);
-          }
-          return note;
-        }
+        hls.on(Hls.Events.MANIFEST_PARSED, function () {
+          clearNote();
+          if (wantsPlay) attemptPlay();
+        });
 
-        function addDvidslink(note) {
-          note.textContent = 'The video could not be loaded. ';
-          var link = document.createElement('a');
-          link.href = DVIDS_PAGE;
-          link.target = '_blank';
-          link.rel = 'noopener noreferrer';
-          link.textContent = 'Watch it on DVIDS';
-          note.appendChild(link);
-        }
-
-        function clearNote() {
-          var note = player.querySelector('.video-error-note');
-          if (note) note.remove();
-        }
-
-        hls.on(Hls.Events.MANIFEST_PARSED, clearNote);
-        hls.on(Hls.Events.PLAYING, clearNote);
+        hls.on(Hls.Events.PLAYING, function () {
+          setPlayState(true);
+        });
 
         hls.on(Hls.Events.ERROR, function (event, data) {
           if (window.__hlsErrors) window.__hlsErrors.push(data);
@@ -101,14 +125,13 @@
 
           if (hlsRetries < 1 && (data.type === Hls.ErrorTypes.NETWORK_ERROR || data.type === Hls.ErrorTypes.MSE_ERROR)) {
             hlsRetries++;
-            var retryNote = ensureNote();
-            retryNote.textContent = 'The video is retrying to load…';
+            showNote('The video is retrying to load…');
             hls.startLoad();
             retryTimer = setTimeout(function () {
               if (video.readyState < 2) {
                 clearTimeout(retryTimer);
                 retryTimer = null;
-                addDvidslink(ensureNote());
+                showNote('The video could not be loaded.', DVIDS_PAGE);
               }
             }, 6000);
             return;
@@ -116,23 +139,33 @@
 
           if (retryTimer) clearTimeout(retryTimer);
           retryTimer = null;
-          addDvidslink(ensureNote());
+          setPlayState(false);
+          showNote('The video could not be loaded.', DVIDS_PAGE);
         });
       } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-        video.src = source;
+        video.src = VIDEO_SOURCE;
+        video.addEventListener('loadedmetadata', function () {
+          if (wantsPlay) attemptPlay();
+        });
       } else {
-        player.classList.add('has-error');
-        var fallback = document.createElement('p');
-        fallback.className = 'video-caption';
-        fallback.textContent = 'This browser cannot play the HLS stream. ';
-        var fallbackLink = document.createElement('a');
-        fallbackLink.href = DVIDS_PAGE;
-        fallbackLink.target = '_blank';
-        fallbackLink.rel = 'noopener noreferrer';
-        fallbackLink.textContent = 'Watch it on DVIDS';
-        fallback.appendChild(fallbackLink);
-        player.appendChild(fallback);
+        showNote('This browser cannot play the HLS stream.', DVIDS_PAGE);
       }
+    }
+
+    if (playButton) {
+      playButton.addEventListener('click', function () {
+        wantsPlay = true;
+        if (label) label.textContent = 'Loading…';
+        playButton.disabled = true;
+        if (hls) hls.startLoad();
+        attemptPlay();
+      });
+    }
+
+    if (video) {
+      video.addEventListener('play', function () { setPlayState(true); });
+      video.addEventListener('pause', function () { setPlayState(false); });
+      video.addEventListener('ended', function () { setPlayState(false); });
     }
   }
 })();
