@@ -25,6 +25,8 @@ var VIDEO_SOURCE = 'https://api.dvidshub.net/hls/video/791123.m3u8?api_key=REDAC
 
 The same value is applied to the player and the "Open the direct stream" link. The browser requires a user gesture before HLS playback will start, which is normal for autoplay policies.
 
+The DVIDS URL includes an API key that is present in the original public page. Treat it as a public embed key; if you redistribute the stream, rotate it or move it to server-side configuration.
+
 Browsers without HLS support (and without native HLS) show a fallback message. The stream remains the source of truth; no video file is bundled.
 
 ## Run locally
@@ -64,7 +66,9 @@ The live page snapshot is preserved in `reference/af-mil-about/`:
 - `page.html` — the saved DOM of the About Us page
 - `page.txt` — extracted visible text
 - `links.json` — 77 links and their destinations
-- `page.png` — full-page screenshot
+- `page.png` — viewport screenshot (2x)
+- `page-full.png` — full-page screenshot (1250x4751)
+- `capture-notes.md` — capture context, limitations, and asset notes
 - `local-home.png` — screenshot of the rebuilt front page
 - `portal.css`, `af3.css` — attempted CSS fetches (blocked by the site's WAF; not used by the build)
 
