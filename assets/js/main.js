@@ -42,6 +42,7 @@
   });
 
   // Video source: change this URL to swap the front-page video.
+  // The DVIDS embed key came from the source page; rotate it if the stream is redistributed.
   var VIDEO_SOURCE = 'https://api.dvidshub.net/hls/video/791123.m3u8?api_key=REDACTED';
 
   document.querySelectorAll('.video-stream-link').forEach(function (link) {

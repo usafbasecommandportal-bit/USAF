@@ -1,6 +1,8 @@
 # U.S. Air Force — About Us
 
-A static, responsive reconstruction of the U.S. Air Force **About Us** page, built from the public content on [af.mil](https://www.af.mil/About-Us/). The site includes the page's core values, heritage, mission and vision, senior leaders, leadership news, featured links, and the "Engage On" explainer, plus supporting pages for Mission & Vision, History, and Experience the Air Force.
+A static, responsive reconstruction of the U.S. Air Force **About Us** and homepage content, built from the public pages on [af.mil](https://www.af.mil/). The front page includes the homepage's Latest News, Leader Priorities, MAJCOM News, More AF Headlines, and AF Week in Photos sections, plus the About Us core values, heritage, mission and vision, senior leaders, and "Engage On" explainer. Supporting pages cover Mission & Vision, History, and Experience the Air Force.
+
+All navigation and in-content links are internal to this site; the template does not redirect visitors to af.mil or other external sites.
 
 No framework or build step is required: the site is plain HTML, CSS, and JavaScript, and can be served from any static host.
 
@@ -8,9 +10,9 @@ No framework or build step is required: the site is plain HTML, CSS, and JavaScr
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | About Us front page, including the video feature near the top |
+| `index.html` | About Us front page and homepage news, leader priorities, MAJCOM news, photo feature, and the video section |
 | `mission-vision.html` | Mission, vision, core values, and the five core functions |
-| `history.html` | Our heritage overview with links to the official Air Force history site |
+| `history.html` | Our heritage overview with an internal link back to the About Us heritage section |
 | `experience.html` | Ways to serve: active duty, Air Force Reserve, Air National Guard, and civilian service |
 
 ## Front-page video
@@ -20,12 +22,12 @@ The first screen includes a **Watch the message** call to action, and the video 
 To swap the video, edit `VIDEO_SOURCE` in `assets/js/main.js`:
 
 ```js
-var VIDEO_SOURCE = 'https://api.dvidshub.net/hls/video/791123.m3u8?api_key=REDACTED';
+var VIDEO_SOURCE = 'https://api.dvidshub.net/hls/video/791123.m3u8?api_key=YOUR_DVIDS_KEY';
 ```
 
-The same value is applied to the player and the "Open the direct stream" link. The browser requires a user gesture before HLS playback will start, which is normal for autoplay policies.
+The same value is applied to the player. The browser requires a user gesture before HLS playback will start, which is normal for autoplay policies.
 
-The DVIDS URL includes an API key that is present in the original public page. Treat it as a public embed key; if you redistribute the stream, rotate it or move it to server-side configuration.
+The DVIDS URL includes a public embed key that was present in the original page. The key is required for the manifest; keep it out of screenshots and chat, and rotate it if you redistribute the stream. The project is static, so there is no server-side config for this key.
 
 Browsers without HLS support (and without native HLS) show a fallback message. The stream remains the source of truth; no video file is bundled.
 
@@ -53,9 +55,10 @@ Then open <http://127.0.0.1:8080/>. Any static file server works (`npx serve`, `
 │   ├── js/hls.min.js
 │   └── usaf-mark.svg
 ├── images/
-│   └── official U.S. Air Force photographs downloaded from media.defense.gov
+│   └── official U.S. Air Force photographs from media.defense.gov (homepage news, leader, and MAJCOM images)
 ├── reference/
-│   └── af-mil-about/          captured page HTML, text, links, and screenshot
+│   ├── af-mil-about/          captured About Us page, text, links, and screenshots
+│   └── af-mil-home/           homepage review notes and section/photo map
 └── LICENSE
 ```
 
@@ -74,7 +77,12 @@ The live page snapshot is preserved in `reference/af-mil-about/`:
 - `local-home.png` — screenshot of the rebuilt front page
 - `portal.css`, `af3.css` — attempted CSS fetches (blocked by the site's WAF; not used by the build)
 
-The browser session used for this task contained only the About Us tab; there were no other tabs or pages to capture.
+A separate review of the af.mil homepage is preserved in `reference/af-mil-home/`:
+
+- `capture-notes.md` — homepage scope, section inventory, photo list, and limitations
+- `homepage-map.md` — source section-to-template mapping and link/photo policy
+
+The browser session used for the About Us capture contained only that tab; the homepage review used a separate live-browser pass.
 
 ## Customizing
 

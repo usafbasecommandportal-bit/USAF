@@ -772,6 +772,25 @@ a:hover {
   color: var(--muted);
 }
 
+.photo-feature {
+  max-width: 760px;
+  margin: 0 auto 30px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+}
+
+.photo-feature img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.photo-feature figcaption {
+  padding: 14px 18px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
 /* --------------------------------------------------------------------------
    Link directories
    -------------------------------------------------------------------------- */

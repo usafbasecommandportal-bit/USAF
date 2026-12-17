@@ -13,9 +13,9 @@
   <div class="topbar">
     <div class="wrap">
       <nav aria-label="Utility">
-        <a href="https://www.af.mil/Freedom250/">Freedom 250</a>
-        <a href="https://www.af.mil/Policy-Updates/">Policy Updates</a>
-        <a href="https://www.af.mil/About-Us/Biographies/">Biographies</a>
+        <a href="#latest">Freedom 250</a>
+        <a href="#more-headlines">Policy Updates</a>
+        <a href="#leaders">Biographies</a>
       </nav>
     </div>
   </div>
@@ -38,9 +38,9 @@
           <li><a href="mission-vision.html">Mission &amp; Vision</a></li>
           <li><a href="history.html">History</a></li>
           <li><a href="experience.html">Experience the Air Force</a></li>
-          <li><a href="https://www.af.mil/News/">Newsroom</a></li>
-          <li><a href="https://www.af.mil/About-Us/Air-Force-Senior-Leaders/">Senior Leaders</a></li>
-          <li><a href="https://www.af.mil/About-Us/Careers/">Careers</a></li>
+          <li><a href="#latest">Newsroom</a></li>
+          <li><a href="#leaders">Senior Leaders</a></li>
+          <li><a href="experience.html">Careers</a></li>
         </ul>
       </nav>
     </div>
@@ -48,21 +48,39 @@
 
   <main id="main">
     <section class="hero">
-      <img class="hero-bg" src="images/f22-demo-team.jpg" alt="F-22 Demo Team during the Thunder Over New Hampshire air show.">
+      <img class="hero-bg" src="images/f22-demo-team.jpg" alt="F-22 Demo Team during the Thunder Over New Hampshire air show." width="1874" height="1249">
       <div class="wrap hero-inner">
         <p class="eyebrow">About Us</p>
         <h1>A century of air, space, and cyberspace service.</h1>
         <p class="hero-lede">The people, mission, and heritage behind American airpower.</p>
-        <ul class="values">
-          <li>Integrity First</li>
-          <li>Service Before Self</li>
-          <li>Excellence in All We Do</li>
-        </ul>
         <div class="hero-cta">
           <a class="btn btn-gold" href="#video">Watch the message</a>
           <a class="btn btn-ghost" href="#heritage">Explore our heritage</a>
           <a class="btn btn-ghost" href="#leaders">Meet our leadership</a>
         </div>
+      </div>
+    </section>
+
+    <section class="section section-gray" id="values">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Core Values</p>
+          <h2>Integrity First. Service Before Self. Excellence in All We Do.</h2>
+        </div>
+        <ul class="values-band">
+          <li>
+            <span class="value-name">Integrity First</span>
+            <p>We hold ourselves to the highest ethical standards and do what is right, even when it is difficult.</p>
+          </li>
+          <li>
+            <span class="value-name">Service Before Self</span>
+            <p>We put the mission and the wellbeing of our people ahead of individual interests.</p>
+          </li>
+          <li>
+            <span class="value-name">Excellence in All We Do</span>
+            <p>We pursue excellence in every task, every day, and in every aspect of the mission.</p>
+          </li>
+        </ul>
       </div>
     </section>
 
@@ -79,7 +97,7 @@
             <div class="video-player">
               <video id="mission-video" controls playsinline preload="metadata" poster="images/mission-statement-poster.png"></video>
             </div>
-            <p class="video-caption"><a class="video-stream-link" href="#">Open the direct stream</a> &middot; HLS provided by DVIDS.</p>
+            <p class="video-caption"><span class="video-stream-link">HLS stream provided by DVIDS</span>.</p>
           </div>
         </div>
       </div>
@@ -111,7 +129,7 @@
           <p class="eyebrow">Our Heritage</p>
           <h2 id="heritage-title">A century of service, in the air, space and cyberspace</h2>
           <p>For over a century, the U.S. Air Force has defended this country in the air, space and cyberspace through the skill and the bravery of American Airmen. Learn more about our storied history.</p>
-          <p style="margin: 26px 0 0;"><a class="text-link" href="https://www.afhistory.af.mil/" target="_blank" rel="noopener noreferrer">Learn more about our storied history <span aria-hidden="true">&rarr;</span></a></p>
+          <p style="margin: 26px 0 0;"><a class="text-link" href="history.html">Learn more about our storied history <span aria-hidden="true">&rarr;</span></a></p>
         </div>
         <figure class="media-figure">
           <img src="images/north-sea-ops.jpg" alt="Airmen during a North Sea operational deployment." width="722" height="1200">
@@ -136,7 +154,7 @@
 
         <div class="section-link-row">
           <a class="btn btn-gold" href="mission-vision.html">Mission and vision detail</a>
-          <a class="btn btn-ghost" href="https://www.af.mil/Portals/1/documents/2024SAF/FY25_Posture_Statement.pdf" target="_blank" rel="noopener noreferrer">FY25 Posture Statement (PDF)</a>
+          <a class="btn btn-ghost" href="history.html">Explore the heritage</a>
         </div>
       </div>
     </section>
@@ -179,7 +197,46 @@
         </div>
 
         <div class="section-link-row">
-          <a class="text-link" href="https://www.af.mil/About-Us/Air-Force-Senior-Leaders/" target="_blank" rel="noopener noreferrer">Meet the full senior leadership team <span aria-hidden="true">&rarr;</span></a>
+          <p class="text-link">The full leadership team is profiled above.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="latest" aria-labelledby="latest-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Latest News</p>
+          <h2 id="latest-title">Air Force news</h2>
+          <p>Recent stories from across the Air Force and the teams that deliver it.</p>
+        </div>
+
+        <div class="news-grid">
+          <article class="news-card">
+            <img src="images/sentinel-icbm.jpg" alt="An inert LGM-35A Sentinel intercontinental ballistic missile on a test pad at Vandenberg Space Force Base." width="300" height="200" loading="lazy">
+            <div class="body">
+              <p class="cat">Nuclear Deterrence</p>
+              <h3>Sentinel restructure complete, program enters next phase</h3>
+              <p>The vertical integration test demonstrated the maturity of the missile's design and verified that all critical subsystems are on track for initial flight testing in 2027.</p>
+            </div>
+          </article>
+
+          <article class="news-card">
+            <img src="images/f15ex-yfq44a.jpg" alt="An F-15EX Eagle II flies alongside a YFQ-44A Fury collaborative combat aircraft during Emerald Flag." width="1200" height="857" loading="lazy">
+            <div class="body">
+              <p class="cat">Test &amp; Evaluation</p>
+              <h3>Collaborative combat aircraft test multi-domain airpower</h3>
+              <p>The Emerald Flag test event showcased the aircraft's execution of various commands and maneuvers, demonstrating how collaborative combat aircraft connect, operate, and integrate with other assets.</p>
+            </div>
+          </article>
+
+          <article class="news-card">
+            <img src="images/thunderbirds.jpg" alt="The Thunderbirds air demonstration team performs during a friends and family show at Nellis Air Force Base." width="1200" height="800" loading="lazy">
+            <div class="body">
+              <p class="cat">People &amp; Milestones</p>
+              <h3>AF Week in Photos</h3>
+              <p>This week's photos feature Airmen from around the globe involved in activities supporting expeditionary operations and defending America.</p>
+            </div>
+          </article>
         </div>
       </div>
     </section>
@@ -187,136 +244,251 @@
     <section class="section section-gray" aria-labelledby="news-title">
       <div class="wrap">
         <div class="section-head">
-          <p class="eyebrow">Leadership News</p>
-          <h2 id="news-title">Leaders in the news</h2>
+          <p class="eyebrow">Leader Priorities</p>
+          <h2 id="news-title">The priorities of the Air Force's senior leadership</h2>
           <p>Recent stories from the Air Force's senior leadership and the teams they lead.</p>
         </div>
 
         <div class="news-grid">
           <article class="news-card">
-            <img src="images/csaf-eglin-visit.jpg" alt="General Kenneth S. Wilsbach flies an F-15EX during a visit to Eglin Air Force Base." loading="lazy">
+            <img src="images/csaf-eglin-visit.jpg" alt="General Kenneth S. Wilsbach flies an F-15EX during a visit to Eglin Air Force Base." loading="lazy" width="1200" height="831">
             <div class="body">
               <p class="cat">Leadership</p>
               <h3>CSAF Wilsbach returns to Eglin AFB, flies F-15EX</h3>
               <p>During the visit, Wilsbach reviewed accelerated weapons testing and autonomous flight programs before flying an F-15EX Eagle II assigned to the 85th Test and Evaluation Squadron during an Emerald Flag large-force test event.</p>
-              <a class="read-more" href="https://www.af.mil/News/Article-Display/Article/4677481/csaf-wilsbach-returns-to-eglin-afb-flies-f-15ex/" target="_blank" rel="noopener noreferrer">Read more</a>
+
             </div>
           </article>
 
           <article class="news-card">
-            <img src="images/f15ex-yfq44a.jpg" alt="An F-15EX Eagle II flies alongside a YFQ-44A Fury collaborative combat aircraft during Emerald Flag." loading="lazy">
+            <img src="images/f15ex-yfq44a.jpg" alt="An F-15EX Eagle II flies alongside a YFQ-44A Fury collaborative combat aircraft during Emerald Flag." loading="lazy" width="1200" height="857">
             <div class="body">
               <p class="cat">Test &amp; Evaluation</p>
               <h3>Collaborative combat aircraft test multi-domain airpower</h3>
               <p>The Emerald Flag test event showcased the aircraft's execution of various commands and maneuvers, demonstrating how CCA connect, operate, and integrate with other assets in the Air Force's inventory.</p>
-              <a class="read-more" href="https://www.af.mil/News/Article-Display/Article/4674439/collaborative-combat-aircraft-test-multi-domain-airpower/" target="_blank" rel="noopener noreferrer">Read more</a>
+
             </div>
           </article>
 
           <article class="news-card">
-            <img src="images/cadet-of-the-year.jpg" alt="Vice Chief of Staff of the Air Force Gen. John Lamontagne presents the 2026 Cadet of the Year Award to Cadet Helen E. Pruitt-Kennett." loading="lazy">
+            <img src="images/cadet-of-the-year.jpg" alt="Vice Chief of Staff of the Air Force Gen. John Lamontagne presents the 2026 Cadet of the Year Award to Cadet Helen E. Pruitt-Kennett." loading="lazy" width="1200" height="960">
             <div class="body">
               <p class="cat">People &amp; Milestones</p>
               <h3>Stanford scholar named 2026 Air Force Cadet of the Year</h3>
               <p>The Air Force recognized exceptional leadership, academic achievement and service during the 2026 Cadet of the Year Award ceremony, as the Vice Chief of Staff of the Air Force presented the award to Cadet Helen E. Pruitt-Kennett, an Air Force Reserve Officer Training Corps cadet.</p>
-              <a class="read-more" href="https://www.af.mil/News/Article-Display/Article/4669356/stanford-scholar-named-2026-air-force-cadet-of-the-year/" target="_blank" rel="noopener noreferrer">Read more</a>
+
             </div>
           </article>
 
           <article class="news-card">
-            <img src="images/yfq42-live-fire.jpg" alt="The Air Force's YFQ-42A Vengeance collaborative combat aircraft during a live-fire test." loading="lazy">
+            <img src="images/yfq42-live-fire.jpg" alt="The Air Force's YFQ-42A Vengeance collaborative combat aircraft during a live-fire test." loading="lazy" width="1200" height="732">
             <div class="body">
               <p class="cat">Test &amp; Evaluation</p>
               <h3>Air Force's YFQ-42 Vengeance executes live-fire test</h3>
               <p>The DAF conducted a live-fire test of the YFQ-42A Vengeance Collaborative Combat Aircraft over the Mojave Desert, firing an AIM-120 weapon at a digital target.</p>
-              <a class="read-more" href="https://www.af.mil/News/Article-Display/Article/4661434/air-forces-yfq-42-vengeance-executes-live-fire-test/" target="_blank" rel="noopener noreferrer">Read more</a>
+              </div>
+          </article>
+
+          <article class="news-card">
+            <img src="images/whiteman-b2.jpg" alt="A U.S. Air Force B-2 Spirit takes off to support Operation Midnight Hammer at Whiteman Air Force Base." width="658" height="438" loading="lazy">
+            <div class="body">
+              <p class="cat">Global Strike</p>
+              <h3>CSAF Wilsbach visits Whiteman AFB to honor Airmen</h3>
+              <p>The visit honored Airmen whose combined efforts enabled the success of Operation Midnight Hammer, June 13–22, 2025.</p>
             </div>
           </article>
         </div>
 
         <div class="subhead">
           <h3>AF Week in Photos</h3>
-          <a class="read-more" href="https://www.af.mil/News/Article-Display/Article/4673692/af-week-in-photos/" target="_blank" rel="noopener noreferrer">View the latest gallery</a>
+          <a class="read-more" href="#photos">View the latest gallery</a>
         </div>
+
+        <div class="photo-intro">
+          <p>This week's photos feature Airmen from around the globe involved in activities supporting expeditionary operations and defending America. This weekly feature showcases the men and women of the Air Force.</p>
+        </div>
+
+        <div id="photos"></div>
+
+        <figure class="photo-feature">
+          <img src="images/high-altitude-care.jpg" alt="Air Force Reserve Airmen treat a simulated casualty aboard an HC-130J Combat King II during Exercise Steel Knight." width="658" height="438" loading="lazy">
+          <figcaption><strong>Photo of the Week:</strong> Air Force Reserve Airmen treat a simulated casualty aboard an HC-130J Combat King II during Exercise Steel Knight near Point Mugu, Calif.</figcaption>
+        </figure>
 
         <div class="photo-strip">
           <figure class="photo-card">
-            <img src="images/thunderbirds.jpg" alt="The Thunderbirds air demonstration team performs during a friends and family show." loading="lazy">
-            <figcaption>AF Week in Photos</figcaption>
+            <img src="images/thunderbirds.jpg" alt="The Thunderbirds air demonstration team performs during a friends and family show." loading="lazy" width="1200" height="800">
+            <figcaption>The Thunderbirds perform during a friends and family show at Nellis AFB, Nev.</figcaption>
           </figure>
           <figure class="photo-card">
-            <img src="images/cro-candidates.jpg" alt="Combat rescue officer candidates enter a pool during Phase II screening in Tucson, Arizona." loading="lazy">
-            <figcaption>AF Week in Photos</figcaption>
+            <img src="images/cro-candidates.jpg" alt="Combat rescue officer candidates enter a pool during Phase II screening in Tucson, Arizona." loading="lazy" width="1200" height="800">
+            <figcaption>Combat rescue officer candidates enter a pool during Phase II screening in Tucson, Ariz.</figcaption>
           </figure>
           <figure class="photo-card">
-            <img src="images/ndi-journeyman.jpg" alt="A nondestructive inspection journeyman inspects aircraft components." loading="lazy">
-            <figcaption>AF Week in Photos</figcaption>
+            <img src="images/ndi-journeyman.jpg" alt="A nondestructive inspection journeyman inspects aircraft components." loading="lazy" width="1200" height="800">
+            <figcaption>A nondestructive inspection journeyman inspects aircraft components.</figcaption>
           </figure>
           <figure class="photo-card">
-            <img src="images/casey-hawkins.jpg" alt="A commander prepares a meal during a Thanksgiving luncheon." loading="lazy">
-            <figcaption>AF Week in Photos</figcaption>
+            <img src="images/casey-hawkins.jpg" alt="A commander prepares a meal during a Thanksgiving luncheon." loading="lazy" width="1200" height="807">
+            <figcaption>A commander prepares a meal during a Thanksgiving luncheon.</figcaption>
           </figure>
         </div>
       </div>
     </section>
 
-    <section class="section" aria-labelledby="links-title">
+    <section class="section section-gray" id="majcom" aria-labelledby="majcom-title">
       <div class="wrap">
         <div class="section-head">
-          <p class="eyebrow">Featured Links</p>
-          <h2 id="links-title">Explore the Air Force</h2>
-          <p>Selected resources across senior leadership, Air Force stories, official Air Force links, and Department of Defense sites.</p>
+          <p class="eyebrow">MAJCOM News</p>
+          <h2 id="majcom-title">News from major commands</h2>
+          <p>Stories from the Air Force's major commands and field activities.</p>
+        </div>
+
+        <div class="news-grid">
+          <article class="news-card">
+            <img src="images/goodfellow-aetc.jpg" alt="U.S. Air Force Lt. Gen. Clark Quinn, commander of Air Education and Training Command, takes questions from service members during an All Call at Goodfellow Air Force Base." width="658" height="438" loading="lazy">
+            <div class="body">
+              <p class="cat">Air Education and Training Command</p>
+              <h3>AETC commander visits the 17th Training Wing at Goodfellow AFB</h3>
+              <p>Lt. Gen. Clark Quinn, commander of Air Education and Training Command, took questions from service members during an All Call at Goodfellow AFB, Texas, Nov. 30, 2026.</p>
+            </div>
+          </article>
+
+          <article class="news-card">
+            <img src="images/afgsc-sentinel.jpg" alt="Airmen stand at attention during a ceremony at Vandenberg Space Force Base." width="658" height="438" loading="lazy">
+            <div class="body">
+              <p class="cat">Air Force Global Strike Command</p>
+              <h3>AFGSC unveils first Sentinel ICBM facility at Vandenberg SFB</h3>
+              <p>Air Force Global Strike Command unveiled its first Sentinel intercontinental ballistic missile facility at Vandenberg Space Force Base.</p>
+            </div>
+          </article>
+
+          <article class="news-card">
+            <img src="images/b1-training.jpg" alt="A U.S. Air Force B-1B Lancer pilot boards a HondaJet for a training flight at Abilene Regional Airport." width="658" height="438" loading="lazy">
+            <div class="body">
+              <p class="cat">Air Force Global Strike Command</p>
+              <h3>AFGSC expands B-1 pilot training through new aviation initiative</h3>
+              <p>The Bomber Supplemental Trainer for Aircrew Readiness uses contractor-operated light business jets to help pilots strengthen foundational airmanship, including aircraft handling, instrument procedures, and crew resource management.</p>
+            </div>
+          </article>
+
+          <article class="news-card">
+            <img src="images/aetc-3-pillars.jpg" alt="The commander of Air Education and Training Command speaks to military and international aviation leaders." width="658" height="438" loading="lazy">
+            <div class="body">
+              <p class="cat">Air Education and Training Command</p>
+              <h3>AETC commander outlines 3 pillars to build an agile, combat-credible force</h3>
+              <p>The commander outlined three priorities for building an agile, combat-credible force during a discussion with military and international aviation leaders.</p>
+            </div>
+          </article>
+
+          <article class="news-card">
+            <img src="images/aetc-symposium.jpg" alt="Chaplains at the AETC Senior RST Symposium." width="658" height="438" loading="lazy">
+            <div class="body">
+              <p class="cat">Air Education and Training Command</p>
+              <h3>AETC symposium prepares religious support teams for future fight</h3>
+              <p>The AETC Senior RST Symposium brought chaplains and religious support teams together to prepare for future operations.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="more-headlines" aria-labelledby="more-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">More AF Headlines</p>
+          <h2 id="more-title">More Air Force stories</h2>
+          <p>Additional stories from across the Department of the Air Force.</p>
+        </div>
+
+        <div class="news-grid">
+          <article class="news-card">
+            <img src="images/employee-survey.jpg" alt="Air Force 2026 Annual Employee Survey graphic." width="658" height="438" loading="lazy">
+            <div class="body">
+              <p class="cat">People &amp; Milestones</p>
+              <h3>DAF Civilian Annual Employee Survey now open</h3>
+              <p>The Department of the Air Force has opened the 2026 Annual Employee Survey for civilians.</p>
+            </div>
+          </article>
+
+          <article class="news-card">
+            <img src="images/cannon-air-commando.jpg" alt="Air Commandos assigned to the 27th Special Operations Wing perform individual movement drills during the Air Commando Leadership Course at Cannon Air Force Base." width="658" height="438" loading="lazy">
+            <div class="body">
+              <p class="cat">Special Operations</p>
+              <h3>Cannon AFB develops Air Commando Leadership Course</h3>
+              <p>The 27th Special Operations Wing developed an Air Commando Leadership Course at Cannon AFB, emphasizing coordinated movement and mission execution.</p>
+            </div>
+          </article>
+
+          <article class="news-card">
+            <img src="images/t7a-red-hawk.jpg" alt="The first T-7A Red Hawk flies over Edwards Air Force Base." width="658" height="370" loading="lazy">
+            <div class="body">
+              <p class="cat">Air Education and Training Command</p>
+              <h3>AETC advances next-gen pilot training with T-7A Red Hawk integration</h3>
+              <p>The first T-7A Red Hawk arrived at Edwards AFB as the Air Force advances next-generation pilot training.</p>
+            </div>
+          </article>
+
+          <article class="news-card">
+            <img src="images/useafe-northern-viking.jpg" alt="U.S. Air Force airmen prepare to carry a litter onto an aircraft during Exercise Northern Viking 26." width="658" height="438" loading="lazy">
+            <div class="body">
+              <p class="cat">USAFE-AFAFRICA</p>
+              <h3>USAFE-AFAFRICA concludes Exercise Northern Viking 26</h3>
+              <p>Exercise Northern Viking 26 strengthened Arctic readiness and demonstrated USAFE-AFAFRICA's operational capabilities.</p>
+            </div>
+          </article>
+
+          <article class="news-card">
+            <img src="images/fitness-app.jpg" alt="A family medicine physician simulates a patient screening with a service member." width="658" height="438" loading="lazy">
+            <div class="body">
+              <p class="cat">People &amp; Milestones</p>
+              <h3>New app aims to unify military fitness training across branches</h3>
+              <p>A new app is designed to unify military fitness training across the branches.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="links" aria-labelledby="links-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Explore the Air Force</p>
+          <h2 id="links-title">Find out more</h2>
+          <p>Continue exploring the Air Force's mission, history, and experience through this site.</p>
         </div>
 
         <div class="links-grid">
           <div class="links-column">
-            <h3>Senior Leadership</h3>
+            <h3>Mission &amp; Vision</h3>
             <ul>
-              <li><a href="https://www.af.mil/About-Us/Air-Force-Senior-Leaders/" target="_blank" rel="noopener noreferrer">AF Senior Leaders</a></li>
-              <li><a href="https://www.af.mil/AboutUs/AirForceSeniorLeaders/SECAF.aspx" target="_blank" rel="noopener noreferrer">SECAF Page</a></li>
-              <li><a href="https://www.af.mil/AboutUs/AirForceSeniorLeaders/CSAF.aspx" target="_blank" rel="noopener noreferrer">CSAF Page</a></li>
-              <li><a href="https://www.af.mil/AboutUs/AirForceSeniorLeaders/CMSAF.aspx" target="_blank" rel="noopener noreferrer">CMSAF Page</a></li>
+              <li><a href="mission-vision.html">Mission and vision</a></li>
+              <li><a href="#video">Watch the mission statement</a></li>
             </ul>
           </div>
 
           <div class="links-column">
-            <h3>Featured on AfLink</h3>
+            <h3>History &amp; Experience</h3>
             <ul>
-              <li><a href="http://airman.dodlive.mil/" target="_blank" rel="noopener noreferrer">Airman Magazine</a></li>
-              <li><a href="https://www.af.mil/News/AirForceTV.aspx" target="_blank" rel="noopener noreferrer">AF TV News</a></li>
-              <li><a href="https://www.af.mil/AboutUs/FactSheets.aspx" target="_blank" rel="noopener noreferrer">Fact Sheets</a></li>
-              <li><a href="https://www.af.mil/AboutUs/Biographies.aspx" target="_blank" rel="noopener noreferrer">Biographies</a></li>
-              <li><a href="https://www.af.mil/News/Photos.aspx" target="_blank" rel="noopener noreferrer">Photos</a></li>
-              <li><a href="https://www.af.mil/News/Art.aspx" target="_blank" rel="noopener noreferrer">Art</a></li>
+              <li><a href="history.html">A century of service</a></li>
+              <li><a href="experience.html">Experience and careers</a></li>
             </ul>
           </div>
 
           <div class="links-column">
-            <h3>Air Force Links</h3>
+            <h3>Leadership &amp; News</h3>
             <ul>
-              <li><a href="https://www.my.af.mil/" target="_blank" rel="noopener noreferrer">AF Portal</a></li>
-              <li><a href="http://www.foia.af.mil/" target="_blank" rel="noopener noreferrer">Freedom of Information Act</a></li>
-              <li><a href="https://www.af.mil/Portals/1/documents/aboutus/NoFEAR_FY14_1st_Qtr.pdf" target="_blank" rel="noopener noreferrer">No Fear Act Data</a></li>
-              <li><a href="https://www.af.mil/Portals/1/documents/2025SAF/DAF_CRG.pdf" target="_blank" rel="noopener noreferrer">Congressional Response Guide</a></li>
-              <li><a href="https://gum-crm.csd.disa.mil/app/login/redirect/home" target="_blank" rel="noopener noreferrer">myPers</a></li>
-              <li><a href="https://static.dma.mil/usaf/airforceposters/index.html" target="_blank" rel="noopener noreferrer">Air Force Posters</a></li>
-              <li><a href="http://www.veterans-in-blue.af.mil/" target="_blank" rel="noopener noreferrer">Veterans In Blue</a></li>
-              <li><a href="http://static.dma.mil/usaf/courage/" target="_blank" rel="noopener noreferrer">Portraits in Courage Vol 9</a></li>
-              <li><a href="https://static.dma.mil/usaf/medalofhonor-chapman/" target="_blank" rel="noopener noreferrer">Medal of Honor Recipients</a></li>
-              <li><a href="http://www.trademark.af.mil/" target="_blank" rel="noopener noreferrer">DAF Trademark Licensing</a></li>
-              <li><a href="http://static.dma.mil/usaf/cmsaf50/" target="_blank" rel="noopener noreferrer">50 Years of the CMSAF</a></li>
+              <li><a href="#leaders">Senior leaders</a></li>
+              <li><a href="#latest">Latest news</a></li>
             </ul>
           </div>
 
           <div class="links-column">
-            <h3>DOD Links</h3>
+            <h3>Photos &amp; More</h3>
             <ul>
-              <li><a href="http://www.army.mil/" target="_blank" rel="noopener noreferrer">Army</a></li>
-              <li><a href="http://www.navy.mil/" target="_blank" rel="noopener noreferrer">Navy</a></li>
-              <li><a href="http://www.marines.mil/" target="_blank" rel="noopener noreferrer">Marine Corps</a></li>
-              <li><a href="http://www.uscg.mil/" target="_blank" rel="noopener noreferrer">Coast Guard</a></li>
-              <li><a href="http://www.defense.gov/" target="_blank" rel="noopener noreferrer">Department of Defense</a></li>
-              <li><a href="http://www.jcs.mil/" target="_blank" rel="noopener noreferrer">Joint Chiefs of Staff</a></li>
+              <li><a href="#photos">AF Week in Photos</a></li>
+              <li><a href="#majcom">MAJCOM News</a></li>
+              <li><a href="#more-headlines">More headlines</a></li>
             </ul>
           </div>
         </div>
@@ -344,56 +516,34 @@
     <div class="wrap footer-top">
       <div class="footer-grid">
         <div class="footer-col">
-          <h3>Quick Links</h3>
+          <h3>Explore</h3>
           <ul>
-            <li><a href="https://www.af.mil/Accessibility/" target="_blank" rel="noopener noreferrer">Accessibility</a></li>
-            <li><a href="https://www.af.mil/ContactUs.aspx" target="_blank" rel="noopener noreferrer">Contact Us</a></li>
-            <li><a href="https://www.af.mil/Equal-Opportunity/" target="_blank" rel="noopener noreferrer">Equal Opportunity</a></li>
-            <li><a href="https://www.compliance.af.mil/" target="_blank" rel="noopener noreferrer">FOIA | Privacy | Section 508</a></li>
-            <li><a href="https://www.defense.gov/Resources/DOD-Information-Quality-Guidelines/" target="_blank" rel="noopener noreferrer">Information Quality</a></li>
-            <li><a href="https://www.afinspectorgeneral.af.mil/" target="_blank" rel="noopener noreferrer">Inspector General</a></li>
-            <li><a href="https://legalassistance.law.af.mil/AMJAMS/PublicDocket/docket.html" target="_blank" rel="noopener noreferrer">JAG Court-Martial Docket</a></li>
-            <li><a href="https://www.af.mil/Disclaimer/" target="_blank" rel="noopener noreferrer">Link Disclaimer</a></li>
-            <li><a href="https://www.af.mil/Equal-Opportunity/AS/" target="_blank" rel="noopener noreferrer">No FEAR Act</a></li>
-            <li><a href="https://open.defense.gov/" target="_blank" rel="noopener noreferrer">Open Government</a></li>
-            <li><a href="https://www.osi.af.mil/Submit-a-Tip/" target="_blank" rel="noopener noreferrer">OSI Tip Line</a></li>
-            <li><a href="https://www.esd.whs.mil/DD/plainlanguage/" target="_blank" rel="noopener noreferrer">Plain Language</a></li>
-            <li><a href="https://www.af.mil/Questions.aspx" target="_blank" rel="noopener noreferrer">Questions</a></li>
-            <li><a href="https://www.resilience.af.mil/" target="_blank" rel="noopener noreferrer">Resilience</a></li>
-            <li><a href="https://www.af.mil/RSS" target="_blank" rel="noopener noreferrer">RSS</a></li>
-            <li><a href="https://www.af.mil/SiteMap.aspx" target="_blank" rel="noopener noreferrer">Site Map</a></li>
-            <li><a href="https://www.usa.gov/" target="_blank" rel="noopener noreferrer">USA.gov</a></li>
-            <li><a href="https://www.veteranscrisisline.net/" target="_blank" rel="noopener noreferrer">Veterans Crisis Line</a></li>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="mission-vision.html">Mission &amp; Vision</a></li>
+            <li><a href="history.html">History</a></li>
+            <li><a href="experience.html">Experience</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
-          <h3>Careers</h3>
+          <h3>Featured</h3>
           <ul>
-            <li><a href="https://www.airforce.com/" target="_blank" rel="noopener noreferrer">Join the Air Force</a></li>
-            <li><a href="https://www.airforce.com/careers/pay-and-benefits" target="_blank" rel="noopener noreferrer">Air Force Benefits</a></li>
-            <li><a href="https://www.af.mil/About-Us/Careers/" target="_blank" rel="noopener noreferrer">Air Force Careers</a></li>
-            <li><a href="https://www.afrc.af.mil/" target="_blank" rel="noopener noreferrer">Air Force Reserve</a></li>
-            <li><a href="https://www.ang.af.mil/" target="_blank" rel="noopener noreferrer">Air National Guard</a></li>
-            <li><a href="https://afciviliancareers.com/" target="_blank" rel="noopener noreferrer">Civilian Service</a></li>
+            <li><a href="#latest">Latest News</a></li>
+            <li><a href="#leaders">Senior Leaders</a></li>
+            <li><a href="#photos">AF Week in Photos</a></li>
+            <li><a href="#engage">Mission Statement</a></li>
           </ul>
-          <p class="footer-note">Prospective applicants should visit the official Air Force recruiting and careers sites for the most current information.</p>
-        </div>
-
-        <div class="footer-col">
-          <h3>Connect</h3>
-          <ul>
-            <li><a href="https://www.twitter.com/usairforce" target="_blank" rel="noopener noreferrer">View on Twitter</a></li>
-            <li><a href="https://www.af.mil/" target="_blank" rel="noopener noreferrer">Official United States Air Force Website</a></li>
-            <li><a href="https://www.web.mil/" target="_blank" rel="noopener noreferrer">Hosted by WEB.mil</a></li>
-          </ul>
-          <p class="footer-note">For the latest news, follow the Air Force official channels and visit the Newsroom.</p>
         </div>
 
         <div class="footer-col">
           <h3>About This Site</h3>
-          <p class="footer-note">A static reconstruction of the U.S. Air Force About Us page content for demonstration and archival reference. All Air Force content remains the property of the U.S. Government and is used here for informational purposes.</p>
+          <p class="footer-note">A static reconstruction of U.S. Air Force content for demonstration and archival reference. All Air Force content remains the property of the U.S. Government and is used here for informational purposes.</p>
           <p class="footer-note">Last rebuilt: December 17, 2026.</p>
+        </div>
+
+        <div class="footer-col">
+          <h3>Careers</h3>
+          <p class="footer-note">Careers and recruiting information is maintained by the official Air Force recruiting office. Visit the official Air Force site for current openings.</p>
         </div>
       </div>
     </div>
