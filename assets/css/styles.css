@@ -335,40 +335,6 @@ a:hover {
   gap: 12px;
 }
 
-.hero-play {
-  position: absolute;
-  right: 40px;
-  top: 40px;
-  bottom: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 18px 10px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  background: rgba(3, 17, 29, 0.45);
-  color: #ffffff;
-  backdrop-filter: blur(4px);
-}
-
-.hero-play:hover {
-  background: var(--af-gold);
-  border-color: var(--af-gold);
-  color: var(--af-blue-3);
-}
-
-.hero-play .play-ring {
-  width: 46px;
-  height: 46px;
-  box-shadow: 0 0 0 8px rgba(255, 182, 18, 0.18);
-}
-
-.hero-play-label {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
 /* --------------------------------------------------------------------------
    Buttons
    -------------------------------------------------------------------------- */
@@ -863,6 +829,40 @@ a:hover {
   color: #c3d0da;
 }
 
+.statement-card {
+  min-height: 340px;
+  display: grid;
+  align-content: center;
+  gap: 16px;
+  padding: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background:
+    radial-gradient(circle at 80% 20%, rgba(255, 182, 18, 0.18), transparent 45%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.01));
+}
+
+.statement-mark {
+  margin: 0;
+  font-size: 72px;
+  line-height: 0.7;
+  color: var(--af-gold);
+}
+
+.statement-text {
+  margin: 0;
+  font-size: clamp(26px, 3.2vw, 40px);
+  line-height: 1.12;
+  color: #ffffff;
+}
+
+.statement-card .small {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #a9b8c4;
+}
+
 .video-card {
   position: relative;
   border: 1px solid rgba(255, 255, 255, 0.24);
@@ -1162,17 +1162,6 @@ a:hover {
 
   .hero-cta .btn {
     width: 100%;
-  }
-
-  .hero-play {
-    top: 16px;
-    right: 16px;
-    bottom: auto;
-    padding: 8px;
-  }
-
-  .hero-play-label {
-    display: none;
   }
 }
 
