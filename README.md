@@ -1,6 +1,8 @@
-# U.S. Air Force — About Us
+# U.S. Air Force — Full Platform
 
-A static, responsive reconstruction of the U.S. Air Force **About Us** and homepage content, built from the public pages on [af.mil](https://www.af.mil/). The front page includes the homepage's Latest News, Leader Priorities, MAJCOM News, More AF Headlines, and AF Week in Photos sections, plus the About Us core values, heritage, mission and vision, senior leaders, and "Engage On" explainer. Supporting pages cover Mission & Vision, History, and Experience the Air Force.
+A static, responsive reconstruction of the U.S. Air Force **homepage and About Us** content, built from the public pages on [af.mil](https://www.af.mil/). The platform has eight pages: the homepage (with Latest News, Leader Priorities, MAJCOM News, More AF Headlines, AF Week in Photos, and the video section), About Us, Mission & Vision, History, Experience, Senior Leaders, News, and a full AF Week in Photos gallery.
+
+The front page carries the homepage's news and photo sections plus the About Us core values, heritage, mission and vision, senior leaders, and "Engage On" explainer. The dedicated pages repeat and expand those stories into a complete internal site: a news hub with 18 stories, a leadership page with three senior profiles and five leader-priorities stories, and a 26-photo gallery.
 
 All navigation and in-content links are internal to this site; the template does not redirect visitors to af.mil or other external sites.
 
@@ -10,10 +12,14 @@ No framework or build step is required: the site is plain HTML, CSS, and JavaScr
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | About Us front page and homepage news, leader priorities, MAJCOM news, photo feature, and the video section |
+| `index.html` | Home / About Us front page: video, core values, heritage, mission and vision, senior leaders, Latest News, Leader Priorities, MAJCOM News, More AF Headlines, AF Week in Photos, and Engage On |
+| `about.html` | About Us landing: core values, stats, heritage, mission/vision, senior leaders, and the mission statement |
 | `mission-vision.html` | Mission, vision, core values, and the five core functions |
 | `history.html` | Our heritage overview with an internal link back to the About Us heritage section |
 | `experience.html` | Ways to serve: active duty, Air Force Reserve, Air National Guard, and civilian service |
+| `leaders.html` | Senior leadership profiles plus five Leader Priorities stories |
+| `news.html` | News hub with all 18 stories across Latest, Leader Priorities, MAJCOM, and More headlines |
+| `photos.html` | AF Week in Photos: Photo of the Week plus a 26-image gallery |
 
 ## Front-page video
 
@@ -31,6 +37,8 @@ The DVIDS URL includes a public embed key that was present in the original page.
 
 Browsers without HLS support (and without native HLS) show a fallback message. The stream remains the source of truth; no video file is bundled. If HLS fails, the player retries once and then links to the video's DVIDS page.
 
+The player script is served as `assets/js/main.js?v=4`. The version query prevents a browser from reusing an older script that contains the previous error text. If you change the video or player logic, bump the `?v=` number in every page's script tag so returning visitors fetch the new file.
+
 ## Run locally
 
 From this directory:
@@ -46,19 +54,23 @@ Then open <http://127.0.0.1:8080/>. Any static file server works (`npx serve`, `
 ```text
 .
 ├── index.html
+├── about.html
 ├── mission-vision.html
 ├── history.html
 ├── experience.html
+├── leaders.html
+├── news.html
+├── photos.html
 ├── assets/
 │   ├── css/styles.css
 │   ├── js/main.js
 │   ├── js/hls.min.js
 │   └── usaf-mark.svg
 ├── images/
-│   └── official U.S. Air Force photographs from media.defense.gov (homepage news, leader, and MAJCOM images)
+│   └── official U.S. Air Force photographs from media.defense.gov (news, leader, and gallery images)
 ├── reference/
 │   ├── af-mil-about/          captured About Us page, text, links, and screenshots
-│   └── af-mil-home/           homepage review notes and section/photo map
+│   └── af-mil-home/           homepage review notes, section/photo map, and full-platform mapping
 └── LICENSE
 ```
 
@@ -89,7 +101,7 @@ The browser session used for the About Us capture contained only that tab; the h
 - **Colors and type:** edit the CSS variables at the top of `assets/css/styles.css` (`--af-blue`, `--af-red`, `--af-gold`, `--ink`, etc.).
 - **Content:** edit the HTML directly. The page is semantic and uses a skip link, landmarks, descriptive image alt text, and visible focus styles.
 - **Images:** replace files in `images/` and update the `src` attributes. Keep the dimensions in the `width`/`height` attributes where present to limit layout shift.
-- **Nav:** update the links in each page's header. The mobile menu is handled by `assets/js/main.js`.
+- **Nav:** the shared header and footer are duplicated across the eight pages so the site works without a build step. Add a nav item in each page's header/footer and create the target page with the same head/footer. The mobile menu is handled by `assets/js/main.js`.
 
 ## Notes
 

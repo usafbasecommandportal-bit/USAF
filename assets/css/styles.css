@@ -750,6 +750,24 @@ a:hover {
   color: var(--af-blue-3);
 }
 
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.photo-grid .photo-card img {
+  aspect-ratio: 4 / 3;
+}
+
+@media (max-width: 900px) {
+  .photo-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .photo-grid { grid-template-columns: 1fr; }
+}
+
 .photo-strip {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
