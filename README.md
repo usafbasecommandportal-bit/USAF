@@ -65,6 +65,7 @@ The live page snapshot is preserved in `reference/af-mil-about/`:
 - `page.txt` — extracted visible text
 - `links.json` — 77 links and their destinations
 - `page.png` — full-page screenshot
+- `local-home.png` — screenshot of the rebuilt front page
 - `portal.css`, `af3.css` — attempted CSS fetches (blocked by the site's WAF; not used by the build)
 
 The browser session used for this task contained only the About Us tab; there were no other tabs or pages to capture.
