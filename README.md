@@ -42,9 +42,12 @@ The player script is served as `assets/js/main.js?v=4`. The version query preven
 ## Hosts
 
 - **Cloudflare Pages (current):** https://usaf-about-platform.pages.dev
+- **Cloudflare Workers:** https://usafbasecommandportal.usafbasecommandportal.workers.dev
 - **GitHub Pages (fallback):** https://usafbasecommandportal-bit.github.io/USAF/
 
 The Cloudflare Pages project is `usaf-about-platform`. The current deployment was uploaded from this directory with `wrangler pages deploy . --project-name usaf-about-platform`; redeploying requires Cloudflare credentials for the account. Build output and CLI state under `.cloudflare/` are local and ignored.
+
+The Workers build is a static-assets Worker named `usafbasecommandportal` on the account's `usafbasecommandportal` workers.dev subdomain, so the full URL repeats the subdomain. The bare `usafbasecommandportal.workers.dev` is the account subdomain, not a Worker route. `worker/deploy.sh` rebuilds and redeploys the Worker from the site files.
 
 ## Run locally
 
