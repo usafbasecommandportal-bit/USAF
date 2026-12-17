@@ -69,6 +69,8 @@ The live page snapshot is preserved in `reference/af-mil-about/`:
 - `page.png` — viewport screenshot (2x)
 - `page-full.png` — full-page screenshot (1250x4751)
 - `capture-notes.md` — capture context, limitations, and asset notes
+- `template-map.md` — source section-to-template mapping
+- `image-provenance.md` — photo sources, dimensions, duplicate fixes, and verification
 - `local-home.png` — screenshot of the rebuilt front page
 - `portal.css`, `af3.css` — attempted CSS fetches (blocked by the site's WAF; not used by the build)
 
