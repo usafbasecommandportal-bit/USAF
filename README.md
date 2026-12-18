@@ -1,8 +1,8 @@
 # U.S. Air Force — Full Platform
 
-A static, responsive reconstruction of the U.S. Air Force **homepage and About Us** content, built from the public pages on [af.mil](https://www.af.mil/). The platform has eight pages: the homepage (with Latest News, Leader Priorities, MAJCOM News, More AF Headlines, AF Week in Photos, and the video section), About Us, Mission & Vision, History, Experience, Senior Leaders, News, and a full AF Week in Photos gallery.
+A static, responsive reconstruction of the U.S. Air Force **homepage and About Us** content, built from the public pages on [af.mil](https://www.af.mil/). The platform has eight pages: the homepage (with the video hero, five paths, careers, benefits, apply, heritage, mission and vision, senior leaders, Latest News, AF Week in Photos, and the mission statement), About Us, Mission &amp; Vision, History, Experience, Senior Leaders, News, and a full AF Week in Photos gallery.
 
-The front page carries the homepage's news and photo sections plus the About Us core values, heritage, mission and vision, senior leaders, and "Engage On" explainer. The dedicated pages repeat and expand those stories into a complete internal site: a news hub with 18 stories, a leadership page with three senior profiles and five leader-priorities stories, and a 26-photo gallery.
+The front page carries the homepage's news and photo sections plus the heritage, mission and vision, senior leaders, and "Engage On" explainer; core values live on About Us. The dedicated pages repeat and expand those stories into a complete internal site: a news hub with 18 stories, a leadership page with three senior profiles and five leader-priorities stories, and a 26-photo gallery.
 
 All navigation and in-content links are internal to this site; the template does not redirect visitors to af.mil or other external sites.
 
@@ -12,7 +12,7 @@ No framework or build step is required: the site is plain HTML, CSS, and JavaScr
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | Home / About Us front page: video hero, five paths to greatness, careers, benefits, apply now, core values, heritage, mission and vision, senior leaders, Latest News, Leader Priorities, MAJCOM News, More AF Headlines, AF Week in Photos, and Engage On |
+| `index.html` | Home / About Us front page: video hero, five paths to greatness, careers, benefits, apply now, heritage, mission and vision, senior leaders, Latest News with a link to the News page, AF Week in Photos, and Engage On |
 | `about.html` | About Us landing: core values, stats, heritage, mission/vision, senior leaders, and the mission statement |
 | `mission-vision.html` | Mission, vision, core values, and the five core functions |
 | `history.html` | Our heritage overview with an internal link back to the About Us heritage section |
