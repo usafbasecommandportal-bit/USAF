@@ -12,7 +12,7 @@ No framework or build step is required: the site is plain HTML, CSS, and JavaScr
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | Home / About Us front page: video, core values, heritage, mission and vision, senior leaders, Latest News, Leader Priorities, MAJCOM News, More AF Headlines, AF Week in Photos, and Engage On |
+| `index.html` | Home / About Us front page: video hero, five paths to greatness, careers, benefits, apply now, core values, heritage, mission and vision, senior leaders, Latest News, Leader Priorities, MAJCOM News, More AF Headlines, AF Week in Photos, and Engage On |
 | `about.html` | About Us landing: core values, stats, heritage, mission/vision, senior leaders, and the mission statement |
 | `mission-vision.html` | Mission, vision, core values, and the five core functions |
 | `history.html` | Our heritage overview with an internal link back to the About Us heritage section |
@@ -23,9 +23,9 @@ No framework or build step is required: the site is plain HTML, CSS, and JavaScr
 
 ## Front-page video
 
-The first screen includes a **Watch the message** call to action, and the video sits in a full-width cinematic band immediately below the hero. It is not a small side player: the band has a title block, a full-bleed 21:9 video frame with a play overlay, and one source/controls caption. The player uses the DVIDS HLS stream and [hls.js](https://github.com/video-dev/hls.js/) (`assets/js/hls.min.js`).
+The hero itself is the video: a full-bleed background behind the **AIM HIGH** headline, the five-paths statement, and the mission paragraph. A gold play/pause pill sits at the lower right (upper right on narrow screens), and the one source caption reads **Stream provided by DVIDS. Use the play/pause button.** The stream is the DVIDS HLS feed and [hls.js](https://github.com/video-dev/hls.js/) (`assets/js/hls.min.js`), so there is no separate video band or side player.
 
-Click **Play the message** to start the stream. The overlay then fades out and the browser’s native controls remain available for pause, scrub, and fullscreen. A browser requires a user gesture before playback will start, which is normal for autoplay policies.
+Click **Play the mission** to start the stream. The button then becomes **Pause**; the video loops in the background. A browser requires a user gesture before playback will start, which is normal for autoplay policies. The hero video has no native control bar; the pill is the play/pause control, and the caption points to it.
 
 To swap the video, edit `VIDEO_SOURCE` in `assets/js/main.js`:
 
@@ -33,13 +33,13 @@ To swap the video, edit `VIDEO_SOURCE` in `assets/js/main.js`:
 var VIDEO_SOURCE = 'https://api.dvidshub.net/hls/video/791123.m3u8?api_key=YOUR_DVIDS_KEY';
 ```
 
-The same value is applied to the player. The browser requires a user gesture before HLS playback will start, which is normal for autoplay policies.
+The same value is applied to the hero player. The browser requires a user gesture before HLS playback will start, which is normal for autoplay policies.
 
 The DVIDS URL includes a public embed key that was present in the original page. The key is required for the manifest; keep it out of screenshots and chat, and rotate it if you redistribute the stream. The project is static, so there is no server-side config for this key.
 
 Browsers without HLS support (and without native HLS) show a fallback message. The stream remains the source of truth; no video file is bundled. If HLS fails, the player retries once and then links to the video's DVIDS page.
 
-The player script is served as `assets/js/main.js?v=5`. The version query prevents a browser from reusing an older script that contains the previous error text. If you change the video or player logic, bump the `?v=` number in every page's script tag so returning visitors fetch the new file.
+The hero player script is served as `assets/js/main.js?v=8` and the stylesheet as `assets/css/styles.css?v=8`. The version query prevents a browser from reusing an older script or stylesheet that contains the previous error text. If you change the video, player logic, or front-page styles, bump the `?v=` number in every page's link tags so returning visitors fetch the new files.
 
 ## Hosts
 

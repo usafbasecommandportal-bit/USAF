@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Home — U.S. Air Force</title>
   <meta name="description" content="Latest news, leadership, photos, and the mission of the U.S. Air Force.">
-  <link rel="stylesheet" href="assets/css/styles.css?v=6">
+  <link rel="stylesheet" href="assets/css/styles.css?v=8">
   <link rel="icon" href="assets/usaf-mark.svg" type="image/svg+xml">
 </head>
 <body>
@@ -51,41 +51,136 @@
 
 
   <main id="main">
-    <section class="hero">
-      <img class="hero-bg" src="images/f22-demo-team.jpg" alt="F-22 Demo Team during the Thunder Over New Hampshire air show." width="1874" height="1249">
-      <div class="wrap hero-inner">
-        <p class="eyebrow">Home</p>
-        <h1>A century of air, space, and cyberspace service.</h1>
-        <p class="hero-lede">The people, mission, and heritage behind American airpower.</p>
-        <div class="hero-cta">
-          <a class="btn btn-gold" href="#video">Watch the message</a>
-          <a class="btn btn-ghost" href="#heritage">Explore our heritage</a>
-          <a class="btn btn-ghost" href="#leaders">Meet our leadership</a>
-        </div>
-      </div>
-    </section>
-
-    <section class="video-band" id="video" aria-labelledby="video-title">
-          <div class="wrap video-band-head">
-            <div>
-              <p class="eyebrow">Watch the mission</p>
-              <h2 id="video-title">The Air Force's new mission statement</h2>
+    <section class="hero hero-video" id="top">
+          <video id="hero-video" class="hero-video-media" playsinline preload="metadata" loop poster="images/mission-statement-poster.png" aria-labelledby="hero-title"></video>
+          <div class="wrap hero-inner">
+            <p class="eyebrow">U.S. Air Force</p>
+            <h1 id="hero-title">AIM HIGH</h1>
+            <p class="hero-lede">Five paths to greatness. One U.S. Air Force.</p>
+            <p class="hero-mission">The mission of the United States Air Force is to fly, fight and win — airpower anytime, anywhere. Whether full time, part time, volunteer, in or out of uniform, everyone who serves plays a critical role in helping us achieve mission success.</p>
+            <div class="hero-cta">
+              <a class="btn btn-gold" href="#paths">Explore the five paths</a>
+              <a class="btn btn-ghost" href="#heritage">Explore our heritage</a>
             </div>
-            <p class="video-band-lede">Watch the Air Force explain its new mission statement and what it means for the Total Force and the nation.</p>
           </div>
+          <button class="hero-play" type="button" aria-label="Play the mission statement">
+            <span class="play-icon" aria-hidden="true">&#9654;</span>
+            <span class="hero-play-label">Play the mission</span>
+          </button>
+          <p class="hero-caption">Stream provided by DVIDS. Use the play/pause button.</p>
+          <p class="hero-note video-error-note" role="status" hidden></p>
+        </section>
 
-          <div class="video-band-frame">
-            <video id="mission-video" class="video-band-media" controls playsinline preload="metadata" poster="images/mission-statement-poster.png" aria-labelledby="video-title"></video>
-            <button class="video-band-play" type="button">
-              <span class="play-icon" aria-hidden="true">&#9654;</span>
-              <span class="video-band-play-label">Play the message</span>
-            </button>
-          </div>
+        <section class="section section-paths" id="paths" aria-labelledby="paths-title">
+          <div class="wrap">
+            <div class="section-head">
+              <p class="eyebrow">Ways to serve</p>
+              <h2 id="paths-title">Five paths to greatness</h2>
+              <p>One U.S. Air Force. Whether full time, part time, volunteer, in or out of uniform, everyone who serves plays a critical role in helping us achieve mission success.</p>
+            </div>
 
-          <div class="wrap video-band-foot">
-            <p class="video-caption">Stream provided by DVIDS. Use the built-in controls to play, pause, or fullscreen.</p>
+            <div class="path-grid">
+              <article class="path-card">
+                <span class="path-mark" aria-hidden="true">AD</span>
+                <h3>Air Force Active Duty</h3>
+                <p>With over 200 active duty career fields, there’s a place for you in the most-advanced air force in the world.</p>
+                <a class="text-link" href="experience.html">Explore Active Duty</a>
+              </article>
+              <article class="path-card">
+                <span class="path-mark" aria-hidden="true">ANG</span>
+                <h3>Air National Guard</h3>
+                <p>Whether full time or part time, you can serve in the state you call home and in the role of your choice.</p>
+                <a class="text-link" href="experience.html">Explore the Guard</a>
+              </article>
+              <article class="path-card">
+                <span class="path-mark" aria-hidden="true">AFR</span>
+                <h3>Air Force Reserve</h3>
+                <p>Take part in an array of missions in the air and on the ground while still pursuing a civilian life.</p>
+                <a class="text-link" href="experience.html">Explore the Reserve</a>
+              </article>
+              <article class="path-card">
+                <span class="path-mark" aria-hidden="true">CS</span>
+                <h3>Air Force Civilian Service</h3>
+                <p>Support the Air Force mission out of uniform while working in tandem with Airmen to defend and protect our nation.</p>
+                <a class="text-link" href="experience.html">Explore Civilian Service</a>
+              </article>
+              <article class="path-card">
+                <span class="path-mark" aria-hidden="true">CAP</span>
+                <h3>Air Force Auxiliary</h3>
+                <p>As a volunteer, take part in missions before you are old enough to enlist or stay in uniform long after you retire from duty.</p>
+                <a class="text-link" href="experience.html">Explore the Auxiliary</a>
+              </article>
+            </div>
+
+            <div class="section-link-row">
+              <a class="btn btn-primary" href="experience.html">Find your path</a>
+            </div>
           </div>
-          <p class="video-band-note video-error-note" role="status" hidden></p>
+        </section>
+
+        <section class="section section-careers" id="careers" aria-labelledby="careers-title">
+          <div class="wrap">
+            <div class="section-head">
+              <p class="eyebrow">Careers</p>
+              <h2 id="careers-title">A career in the Air Force will take you places</h2>
+              <p>Over 200 careers to choose from. Find the work that fits your interests and your path to serve.</p>
+            </div>
+
+            <div class="career-grid">
+              <a class="career-card" href="experience.html">
+                <img src="images/sentinel-icbm.jpg" alt="An inert LGM-35A Sentinel intercontinental ballistic missile on a test pad at Vandenberg Space Force Base." width="300" height="200">
+                <span>Science and Technology</span>
+              </a>
+              <a class="career-card" href="experience.html">
+                <img src="images/fitness-app.jpg" alt="A family medicine physician simulates a patient screening with a service member." width="658" height="438">
+                <span>Healthcare</span>
+              </a>
+              <a class="career-card" href="experience.html">
+                <img src="images/t7a-red-hawk.jpg" alt="The first T-7A Red Hawk flies over Edwards Air Force Base." width="658" height="370">
+                <span>Aviation and Flight</span>
+              </a>
+              <a class="career-card" href="experience.html">
+                <img src="images/ndi-journeyman.jpg" alt="A nondestructive inspection journeyman inspects aircraft components." width="1200" height="800">
+                <span>Maintenance and Repair</span>
+              </a>
+            </div>
+
+            <div class="section-link-row">
+              <a class="btn btn-primary" href="experience.html">View all careers</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="section section-benefits" id="benefits" aria-labelledby="benefits-title">
+          <div class="wrap">
+            <div class="section-head">
+              <p class="eyebrow">Benefits</p>
+              <h2 id="benefits-title">Benefit from becoming an Airman</h2>
+              <p>From free housing to tuition assistance, it pays to be an Airman.</p>
+            </div>
+            <ul class="benefit-list">
+              <li>Education</li>
+              <li>Recreation</li>
+              <li>Vacation and Travel</li>
+              <li>Retirement</li>
+              <li>Food and Housing</li>
+              <li>Insurance</li>
+            </ul>
+            <div class="section-link-row">
+              <a class="text-link" href="experience.html">View all benefits</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="section section-apply" id="apply" aria-labelledby="apply-title">
+          <div class="wrap apply-grid">
+            <div>
+              <p class="eyebrow">Ready to serve?</p>
+              <h2 id="apply-title">Apply now</h2>
+              <p>Explore the paths that fit your goals and take the next step toward serving your country.</p>
+            </div>
+            <a class="btn btn-gold btn-large" href="experience.html">Apply now</a>
+          </div>
         </section>
 
 <section class="section section-gray" id="values">
@@ -469,7 +564,7 @@
             <h3>Mission &amp; Vision</h3>
             <ul>
               <li><a href="mission-vision.html">Mission and vision</a></li>
-              <li><a href="#video">Watch the mission statement</a></li>
+                            <li><a href="#paths">Five paths to greatness</a></li>
             </ul>
           </div>
 
@@ -567,6 +662,6 @@
   </footer>
 
   <script src="assets/js/hls.min.js?v=4"></script>
-<script src="assets/js/main.js?v=5"></script>
+<script src="assets/js/main.js?v=8"></script>
 </body>
 </html>

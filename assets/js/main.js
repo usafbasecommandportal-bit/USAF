@@ -46,12 +46,13 @@
   var VIDEO_SOURCE = 'https://api.dvidshub.net/hls/video/791123.m3u8?api_key=REDACTED';
   var DVIDS_PAGE = 'https://www.dvidshub.net/video/791123/we-airpower-feat-csaf-gen-cq-brown-jr-video-series-official-trailer';
 
-  var band = document.querySelector('.video-band') || document.querySelector('.video-player');
+  var band = document.querySelector('.hero-video') || document.querySelector('.video-band') || document.querySelector('.video-player');
   if (band) {
     var video = band.querySelector('video');
-    var playButton = band.querySelector('.video-band-play');
+    var playButton = band.querySelector('.hero-play') || band.querySelector('.video-band-play');
     var note = band.querySelector('.video-error-note');
-    var label = playButton ? playButton.querySelector('.video-band-play-label') : null;
+    var label = playButton ? playButton.querySelector('.video-band-play-label, .hero-play-label') : null;
+    var icon = playButton ? playButton.querySelector('.play-icon') : null;
     var wantsPlay = false;
     var hls = null;
     var hlsRetries = 0;
@@ -82,8 +83,9 @@
     function setPlayState(playing) {
       if (!playButton || !label) return;
       playButton.classList.toggle('is-playing', playing);
-      playButton.disabled = playing;
-      label.textContent = playing ? 'Playing' : 'Play the message';
+      label.textContent = playing ? 'Pause' : 'Play the mission';
+      if (icon) icon.textContent = playing ? '❚❚' : '▶';
+      playButton.setAttribute('aria-label', playing ? 'Pause the mission statement' : 'Play the mission statement');
     }
 
     function attemptPlay() {
@@ -154,9 +156,14 @@
 
     if (playButton) {
       playButton.addEventListener('click', function () {
+        if (!video) return;
+        if (!video.paused) {
+          video.pause();
+          return;
+        }
         wantsPlay = true;
         if (label) label.textContent = 'Loading…';
-        playButton.disabled = true;
+        playButton.disabled = false;
         if (hls) hls.startLoad();
         attemptPlay();
       });
