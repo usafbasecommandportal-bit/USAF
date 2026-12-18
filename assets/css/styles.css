@@ -488,7 +488,7 @@ a:hover {
 .path-num {
   display: block;
   margin-bottom: 30px;
-  color: var(--af-gold);
+  color: var(--af-blue);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.14em;
