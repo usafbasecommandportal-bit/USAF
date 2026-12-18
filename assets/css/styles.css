@@ -910,8 +910,8 @@ a:hover {
 
 .news-card {
   margin: 0;
-  background: #ffffff;
-  border: 1px solid var(--line);
+  background: none;
+  border: 0;
 }
 
 .news-card img {
@@ -921,7 +921,7 @@ a:hover {
 }
 
 .news-card .body {
-  padding: 22px 24px 24px;
+  padding: 18px 0 0;
 }
 
 .news-card .cat {
