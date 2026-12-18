@@ -72,7 +72,9 @@ permissions on POSIX; on Windows the tool removes inheritance and grants the
 service account, SYSTEM, and Administrators only. Keep backups off the web
 root and encrypt them before copying them offsite. `npm run restore:drill`
 creates a throwaway PostgreSQL database and Riak buckets, restores the latest
-source backup into them, verifies counts, and cleans up.
+source backup into them, verifies personnel/user/audit/session counts, starts
+the app against the restored target, smoke-tests login and `/dashboard`, and
+cleans up.
 
 Recommended cadence: at least every 30 minutes for data changes, plus an
 offsite copy and a periodic full DR test. The cron example keeps 14 local

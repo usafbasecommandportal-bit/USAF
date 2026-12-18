@@ -13,7 +13,7 @@ Personnel records are stored in **Riak KV**. Accounts, session tokens, and the a
 - Server-side session revocation: password/role/active/personnel-link changes revoke a user's sessions, with an explicit admin revoke action and self-logout on password change.
 - Login throttling per IP and per IP+account, with 429 responses and structured audit/logging.
 - `/healthz` liveness and `/readyz` readiness checks that verify PostgreSQL and Riak.
-- Automated PostgreSQL/Riak backups, timestamped archives, and an automated restore drill that restores into throwaway storage and verifies counts.
+- Automated PostgreSQL/Riak backups, timestamped archives, and an automated restore drill that restores into throwaway storage, verifies counts, and smoke-tests the restored app.
 - Structured JSON request/error logging with redaction, request IDs, and safe shutdown handling.
 - Role-based access:
   - **admin** — create/edit/delete personnel records, manage users, view audit log.
@@ -154,7 +154,7 @@ This build accepts pasted CSV rather than multipart file uploads.
 - Session revocation is immediate server-side: password, role, active-state, or personnel-link changes revoke the account's sessions, and the admin UI has a direct revoke action. A self password change clears the current session.
 - Sessions expire after eight hours and idle/sliding expiry is applied. The rate-limit store is in-memory, so it is per app instance and resets on restart; use a single instance or a shared store for multiple instances.
 - `/healthz` checks process liveness; `/readyz` checks PostgreSQL and Riak and returns 503 when either is unavailable.
-- `npm run backup` writes timestamped PostgreSQL/Riak archives; `npm run restore:drill` restores into a throwaway database/buckets and verifies counts. Backups are snapshots of two stores, not a cross-store transaction; take them during low write activity or accept a short consistency window.
+- `npm run backup` writes timestamped PostgreSQL/Riak archives; `npm run restore:drill` restores into a throwaway database/buckets, verifies counts, and smoke-tests the restored app. Backups are snapshots of two stores, not a cross-store transaction; take them during low write activity or accept a short consistency window.
 - This prototype uses local development credentials and demo seed data. Do not use `npm run setup`/`seed` in production with real personnel. Use a secrets manager or `_FILE` injection, TLS, a hardened PostgreSQL/Riak network, tested backups, and real authentication. Do not expose Riak or the raw database publicly.
 
 ## Tests and smoke verification
@@ -180,7 +180,7 @@ The project was also exercised with a live server:
 - changing a user's password revoked that user's existing sessions, and an explicit revoke-sessions action did the same; a self password change ended the current session and redirected to `/login?password_changed=1`;
 - login throttling returned 401 for the first five failures and 429 for the sixth, while a different account could still sign in;
 - `/healthz` returned JSON OK and `/readyz` returned 503 with Riak down, then 200 after Riak recovered;
-- `npm run backup` produced timestamped PostgreSQL/Riak archives and manifests, and `npm run restore:drill` restored into a throwaway database/buckets and passed count verification.
+- `npm run backup` produced timestamped PostgreSQL/Riak archives and manifests, and `npm run restore:drill` restored into a throwaway database/buckets, passed count/session verification, and smoke-tested login and `/dashboard` against the restored app.
 
 ## Project layout
 
@@ -204,7 +204,7 @@ personnel-portal/
   scripts/
     backup.js           create timestamped archives and manifest
     restore.js          restore into an explicit target environment
-    restore-drill.js    restore into throwaway storage and verify counts
+    restore-drill.js    restore into throwaway storage, verify counts, and smoke-test the app
   views/
     admin-import.ejs     bulk import preview/commit form
     admin-reports.ejs    reports dashboard
@@ -240,11 +240,12 @@ DATABASE_URL='postgresql://...' RIAK_BUCKET=... RIAK_META_BUCKET=... \
   npm run restore -- --from /path/to/backup-directory --yes
 ```
 
-`npm run backup` writes a manifest with personnel/user/audit counts, a
+`npm run backup` writes a manifest with personnel/user/audit/session counts, a
 PostgreSQL custom-format dump, and one JSON file per Riak personnel record plus
 the index. `npm run restore:drill` creates `personnel_restore_drill` and
-`personnel_restore_drill`/`personnel_meta_restore_drill` buckets, restores, and
-cleans up. See `deploy/README.md` for reverse-proxy, TLS, secrets-injection,
+`personnel_restore_drill`/`personnel_meta_restore_drill` buckets, restores,
+starts the app against the restored target, smoke-tests login and `/dashboard`,
+and cleans up. See `deploy/README.md` for reverse-proxy, TLS, secrets-injection,
 cron/logrotate, and production checklist details.
 
 Health endpoints: `/healthz` is liveness; `/readyz` returns 503 when PostgreSQL

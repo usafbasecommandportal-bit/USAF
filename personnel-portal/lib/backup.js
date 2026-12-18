@@ -68,26 +68,28 @@ export async function backupDatabase(directory) {
 export async function createBackup(directory) {
   await ensureDir(directory);
 
-  const [userCount, auditCount] = await Promise.all([
-    query('SELECT COUNT(*)::int AS total FROM users'),
-    query('SELECT COUNT(*)::int AS total FROM audit_log')
-  ]);
+  const [userCount, auditCount, sessionCount] = await Promise.all([
+      query('SELECT COUNT(*)::int AS total FROM users'),
+      query('SELECT COUNT(*)::int AS total FROM audit_log'),
+      query('SELECT COUNT(*)::int AS total FROM sessions')
+    ]);
 
-  const personnelCount = await backupPersonnel(directory);
-  await backupDatabase(directory);
+    const personnelCount = await backupPersonnel(directory);
+    await backupDatabase(directory);
 
-  const manifest = {
-    version: 1,
-    createdAt: new Date().toISOString(),
-    personnelCount,
-    userCount: userCount.rows[0].total,
-    auditCount: auditCount.rows[0].total,
-    files: {
-      database: 'database.dump',
-      personnelDir: 'riak/personnel',
-      index: 'riak/index.json'
-    }
-  };
+    const manifest = {
+      version: 1,
+      createdAt: new Date().toISOString(),
+      personnelCount,
+      userCount: userCount.rows[0].total,
+      auditCount: auditCount.rows[0].total,
+      sessionCount: sessionCount.rows[0].total,
+      files: {
+        database: 'database.dump',
+        personnelDir: 'riak/personnel',
+        index: 'riak/index.json'
+      }
+    };
 
   await writePrivate(path.join(directory, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   return manifest;
