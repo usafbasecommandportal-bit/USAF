@@ -1407,6 +1407,8 @@ a:hover {
 
   .main-nav.is-open {
     display: block;
+    max-height: 70vh;
+    overflow-y: auto;
     border-top: 1px solid var(--line);
   }
 
