@@ -446,42 +446,64 @@ a:hover {
   background: #ffffff;
 }
 
-.career-grid {
+.career-list {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 22px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 34px;
   margin-bottom: 34px;
 }
 
-.career-card {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  background: var(--af-blue-3);
+.career-row {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
 }
 
-.career-card img {
+.career-row:first-child {
+  padding-top: 20px;
+  border-top: 3px solid var(--af-blue);
+}
+
+.career-media {
+  display: block;
+  overflow: hidden;
+}
+
+.career-media img {
+  display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
-  transition: transform 0.35s ease;
 }
 
-.career-card:hover img {
-  transform: scale(1.04);
-}
-
-.career-card span {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  padding: 44px 18px 16px;
-  background: linear-gradient(0deg, rgba(3, 17, 29, 0.94), rgba(3, 17, 29, 0.55) 60%, transparent);
-  color: #ffffff;
-  font-size: 17px;
+.career-body .cat {
+  margin: 0 0 6px;
+  font-size: 11px;
   font-weight: 700;
-  line-height: 1.2;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--af-red);
+}
+
+.career-body h3 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  line-height: 1.15;
+  color: var(--af-blue-3);
+}
+
+.career-body p {
+  margin: 0 0 14px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.career-body .text-link {
+  font-size: 12px;
 }
 
 .section-benefits {
@@ -848,27 +870,27 @@ a:hover {
 .leader-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 30px;
+  gap: 0 30px;
   margin-bottom: 34px;
 }
 
-.leader-card {
+.leader-item {
   margin: 0;
-  background: #ffffff;
-  border: 1px solid var(--line);
+  padding-top: 18px;
+  border-top: 3px solid var(--af-blue);
 }
 
-.leader-card img {
+.leader-item img {
   width: 100%;
   aspect-ratio: 4 / 5;
   object-fit: cover;
 }
 
-.leader-card figcaption {
-  padding: 20px 22px 24px;
+.leader-item figcaption {
+  padding: 16px 0 0;
 }
 
-.leader-card .role {
+.leader-item .role {
   margin: 0 0 4px;
   font-size: 11px;
   font-weight: 700;
@@ -877,14 +899,14 @@ a:hover {
   color: var(--af-red);
 }
 
-.leader-card .name {
+.leader-item .name {
   margin: 0 0 6px;
   font-size: 22px;
   line-height: 1.15;
   color: var(--af-blue-3);
 }
 
-.leader-card .title {
+.leader-item .title {
   margin: 0;
   font-size: 14px;
   color: var(--muted);
@@ -990,11 +1012,19 @@ a:hover {
 .photo-strip {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
+  gap: 0 20px;
+  margin-top: 24px;
+  border-top: 3px solid var(--af-blue);
 }
 
 .photo-card {
   margin: 0;
+  padding-top: 16px;
+  border-right: 1px solid var(--line);
+}
+
+.photo-card:last-child {
+  border-right: 0;
 }
 
 .photo-card img {
@@ -1006,14 +1036,14 @@ a:hover {
 .photo-card figcaption {
   margin-top: 10px;
   font-size: 12px;
+  line-height: 1.45;
   color: var(--muted);
 }
 
 .photo-feature {
-  max-width: 760px;
-  margin: 0 auto 30px;
-  background: #ffffff;
-  border: 1px solid var(--line);
+  margin: 0 0 24px;
+  background: none;
+  border: 0;
 }
 
 .photo-feature img {
@@ -1023,7 +1053,7 @@ a:hover {
 }
 
 .photo-feature figcaption {
-  padding: 14px 18px;
+  padding: 14px 0 0;
   font-size: 14px;
   color: var(--muted);
 }
@@ -1268,16 +1298,22 @@ a:hover {
     grid-template-columns: repeat(2, 1fr);
   }
 
+  .photo-card {
+    padding-top: 14px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .photo-card:nth-last-child(-n+2) {
+    border-bottom: 0;
+  }
+
   .core-functions {
     grid-template-columns: repeat(3, 1fr);
   }
 
   .path-grid {
     grid-template-columns: 1fr;
-  }
-
-  .career-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .path-card {
@@ -1369,9 +1405,28 @@ a:hover {
   }
 
   .path-grid,
-  .career-grid,
+  .career-list,
   .benefit-list {
     grid-template-columns: 1fr;
+  }
+
+  .career-row {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 20px 0;
+  }
+
+  .career-media img {
+    aspect-ratio: 16 / 9;
+  }
+
+  .photo-card {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .photo-card:last-child {
+    border-bottom: 0;
   }
 
   .apply-grid {

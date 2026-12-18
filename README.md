@@ -39,7 +39,7 @@ The DVIDS URL includes a public embed key that was present in the original page.
 
 Browsers without HLS support (and without native HLS) show a fallback message. The stream remains the source of truth; no video file is bundled. If HLS fails, the player retries once and then links to the video's DVIDS page.
 
-The hero player script is served as `assets/js/main.js?v=11` and the stylesheet as `assets/css/styles.css?v=12`. The version query prevents a browser from reusing an older script or stylesheet that contains the previous error text. If you change the video, player logic, or front-page styles, bump the `?v=` number in every page's link tags so returning visitors fetch the new files.
+The hero player script is served as `assets/js/main.js?v=11` and the stylesheet as `assets/css/styles.css?v=13`. The version query prevents a browser from reusing an older script or stylesheet that contains the previous error text. If you change the video, player logic, or front-page styles, bump the `?v=` number in every page's link tags so returning visitors fetch the new files.
 
 ## Hosts
 
