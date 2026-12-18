@@ -1029,46 +1029,6 @@ a:hover {
 }
 
 /* --------------------------------------------------------------------------
-   Link directories
-   -------------------------------------------------------------------------- */
-
-.links-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 34px;
-}
-
-.links-column h3 {
-  margin: 0 0 16px;
-  padding-top: 14px;
-  border-top: 4px solid var(--af-red);
-  font-size: 15px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--af-blue-3);
-}
-
-.links-column ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.links-column li + li {
-  margin-top: 9px;
-}
-
-.links-column a {
-  font-size: 14px;
-  color: #26333d;
-}
-
-.links-column a:hover {
-  color: var(--af-red);
-  text-decoration: underline;
-}
-
-/* --------------------------------------------------------------------------
    Engage on
    -------------------------------------------------------------------------- */
 
@@ -1304,7 +1264,6 @@ a:hover {
   }
 
   .grid-four,
-  .links-grid,
   .photo-strip {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -1429,7 +1388,6 @@ a:hover {
   .values-band,
   .news-grid,
   .grid-four,
-  .links-grid,
   .photo-strip,
   .core-functions,
   .stats-grid {
