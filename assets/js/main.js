@@ -86,6 +86,7 @@
       label.textContent = playing ? 'Pause' : 'Play the mission';
       if (icon) icon.textContent = playing ? '❚❚' : '▶';
       playButton.setAttribute('aria-label', playing ? 'Pause the mission statement' : 'Play the mission statement');
+      playButton.setAttribute('aria-pressed', playing ? 'true' : 'false');
     }
 
     function attemptPlay() {
