@@ -41,9 +41,9 @@
     if (event.matches) close();
   });
 
-  // Video source: change this URL to swap the front-page video.
-  // The DVIDS embed key came from the source page; rotate it if the stream is redistributed.
-  var VIDEO_SOURCE = 'https://api.dvidshub.net/hls/video/791123.m3u8?api_key=REDACTED';
+  // Video source: keyless CloudFront renditions of the DVIDS video.
+  // The DVIDS API key is no longer embedded; the variant playlists are public.
+  var VIDEO_SOURCE = 'assets/video/791123-master.m3u8';
   var DVIDS_PAGE = 'https://www.dvidshub.net/video/791123/we-airpower-feat-csaf-gen-cq-brown-jr-video-series-official-trailer';
 
   var band = document.querySelector('.hero-video') || document.querySelector('.video-band') || document.querySelector('.video-player');
