@@ -277,11 +277,15 @@ a:hover {
 }
 
 .hero-inner {
+  width: 100%;
+  padding: 48px 0 64px;
+}
+
+.hero-video .hero-inner {
   display: grid;
   grid-template-columns: minmax(0, 1.7fr) minmax(220px, 0.6fr);
   gap: 56px;
   align-items: end;
-  width: 100%;
   padding: 72px 0 96px;
 }
 
@@ -337,7 +341,7 @@ a:hover {
 }
 
 @media (max-width: 900px) {
-  .hero-inner {
+  .hero-video .hero-inner {
     grid-template-columns: 1fr;
     gap: 36px;
   }
