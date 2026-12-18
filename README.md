@@ -23,9 +23,9 @@ No framework or build step is required: the site is plain HTML, CSS, and JavaScr
 
 ## Front-page video
 
-The hero itself is the video: a full-bleed background behind the **AIM HIGH** headline, the five-paths statement, and the mission paragraph. A gold play/pause pill sits at the lower right (upper right on narrow screens), and the one source caption reads **Stream provided by DVIDS. Use the play/pause button.** The stream is the DVIDS HLS feed and [hls.js](https://github.com/video-dev/hls.js/) (`assets/js/hls.min.js`), so there is no separate video band or side player.
+The hero itself is the video: a full-bleed background behind the **AIM HIGH** headline, the five-paths statement, and the mission paragraph. There is no play control and no separate band or side player. The video is marked `autoplay muted loop` and plays as soon as the page loads; the one source caption reads **Stream provided by DVIDS. The mission video plays automatically; sound is off by browser policy.** The stream is the DVIDS HLS feed and [hls.js](https://github.com/video-dev/hls.js/) (`assets/js/hls.min.js`), so there is no separate video band or side player.
 
-Click **Play the mission** to start the stream. The button then becomes **Pause**; the video loops in the background. A browser requires a user gesture before playback will start, which is normal for autoplay policies. The hero video has no native control bar; the pill is the play/pause control, and the caption points to it.
+The video loops in the background without interaction. Browsers block audible autoplay, so the stream starts muted; this template does not add a play or unmute control. If HLS fails, the player retries once and then links to the video's DVIDS page.
 
 To swap the video, edit `VIDEO_SOURCE` in `assets/js/main.js`:
 
@@ -33,13 +33,13 @@ To swap the video, edit `VIDEO_SOURCE` in `assets/js/main.js`:
 var VIDEO_SOURCE = 'https://api.dvidshub.net/hls/video/791123.m3u8?api_key=YOUR_DVIDS_KEY';
 ```
 
-The same value is applied to the hero player. The browser requires a user gesture before HLS playback will start, which is normal for autoplay policies.
+The same value is applied to the hero player. The stream is requested automatically with `autoStartLoad: true` and played muted on manifest parse; no user gesture is required for muted playback.
 
 The DVIDS URL includes a public embed key that was present in the original page. The key is required for the manifest; keep it out of screenshots and chat, and rotate it if you redistribute the stream. The project is static, so there is no server-side config for this key.
 
 Browsers without HLS support (and without native HLS) show a fallback message. The stream remains the source of truth; no video file is bundled. If HLS fails, the player retries once and then links to the video's DVIDS page.
 
-The hero player script is served as `assets/js/main.js?v=10` and the stylesheet as `assets/css/styles.css?v=9`. The version query prevents a browser from reusing an older script or stylesheet that contains the previous error text. If you change the video, player logic, or front-page styles, bump the `?v=` number in every page's link tags so returning visitors fetch the new files.
+The hero player script is served as `assets/js/main.js?v=11` and the stylesheet as `assets/css/styles.css?v=10`. The version query prevents a browser from reusing an older script or stylesheet that contains the previous error text. If you change the video, player logic, or front-page styles, bump the `?v=` number in every page's link tags so returning visitors fetch the new files.
 
 ## Hosts
 

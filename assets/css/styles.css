@@ -367,51 +367,6 @@ a:hover {
   color: #a9b8c4;
 }
 
-.hero-play {
-  position: absolute;
-  right: 32px;
-  bottom: 32px;
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 18px 10px 10px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--af-gold);
-  color: var(--af-blue-3);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  cursor: pointer;
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.34);
-  transition: opacity 0.25s ease, transform 0.25s ease;
-}
-
-.hero-play:hover {
-  transform: translateY(-2px);
-}
-
-.hero-play .play-icon {
-  display: grid;
-  place-content: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: var(--af-blue-3);
-  color: var(--af-gold);
-  font-size: 15px;
-  line-height: 1;
-  padding-left: 4px;
-}
-
-.hero-play.is-playing {
-  background: #ffffff;
-  color: var(--af-blue-3);
-}
-
 .hero-note {
   position: absolute;
   bottom: 58px;
@@ -443,52 +398,35 @@ a:hover {
 .path-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 18px;
+  border-top: 3px solid var(--af-blue);
 }
 
 .path-card {
-  display: flex;
-  flex-direction: column;
   min-width: 0;
-  padding: 22px 20px 24px;
-  background: #ffffff;
-  border: 1px solid var(--line);
-  border-top: 4px solid var(--af-blue);
+  padding: 24px 24px 28px 0;
+  border-right: 1px solid var(--line);
 }
 
-.path-card:nth-child(2) {
-  border-top-color: var(--af-red);
+.path-card + .path-card {
+  padding-left: 24px;
 }
 
-.path-card:nth-child(3) {
-  border-top-color: var(--af-gold);
+.path-card:last-child {
+  border-right: 0;
 }
 
-.path-card:nth-child(4) {
-  border-top-color: var(--af-blue-2);
-}
-
-.path-card:nth-child(5) {
-  border-top-color: var(--af-red);
-}
-
-.path-mark {
-  display: grid;
-  place-content: center;
-  width: 52px;
-  height: 52px;
-  margin-bottom: 18px;
-  border-radius: 50%;
-  background: var(--af-blue-3);
+.path-num {
+  display: block;
+  margin-bottom: 30px;
   color: var(--af-gold);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.14em;
 }
 
 .path-card h3 {
-  margin: 0 0 8px;
-  font-size: 19px;
+  margin: 0 0 10px;
+  font-size: 18px;
   line-height: 1.2;
   color: var(--af-blue-3);
 }
@@ -501,7 +439,6 @@ a:hover {
 }
 
 .path-card .text-link {
-  margin-top: auto;
   font-size: 12px;
 }
 
@@ -827,21 +764,28 @@ a:hover {
 .values-band {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 22px;
   margin: 0 0 44px;
   padding: 0;
   list-style: none;
+  border-top: 3px solid var(--af-blue);
 }
 
 .values-band li {
-  border-top: 4px solid var(--af-red);
-  background: #ffffff;
-  padding: 22px 22px 24px;
+  padding: 22px 28px 0 0;
+  border-right: 1px solid var(--line);
+}
+
+.values-band li + li {
+  padding-left: 28px;
+}
+
+.values-band li:last-child {
+  border-right: 0;
 }
 
 .values-band .value-name {
   display: block;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   font-size: 18px;
   font-weight: 700;
   color: var(--af-blue-3);
@@ -850,6 +794,7 @@ a:hover {
 .values-band p {
   margin: 0;
   font-size: 14px;
+  line-height: 1.55;
   color: var(--muted);
 }
 
@@ -1340,6 +1285,24 @@ a:hover {
     grid-template-columns: repeat(2, 1fr);
   }
 
+  .values-band li {
+    padding: 22px 0 28px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .values-band li:nth-child(odd) {
+    padding-left: 0;
+  }
+
+  .values-band li:nth-child(even) {
+    padding-left: 28px;
+  }
+
+  .values-band li:nth-last-child(-n+2) {
+    border-bottom: 0;
+  }
+
   .grid-four,
   .links-grid,
   .photo-strip {
@@ -1350,9 +1313,27 @@ a:hover {
     grid-template-columns: repeat(3, 1fr);
   }
 
-  .path-grid,
+  .path-grid {
+    grid-template-columns: 1fr;
+  }
+
   .career-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .path-card {
+    padding: 22px 0 28px;
+    border-right: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .path-card:first-child {
+    padding-left: 0;
+    border-top: 0;
+  }
+
+  .path-card + .path-card {
+    padding-left: 0;
   }
 
   .apply-grid {
@@ -1415,12 +1396,6 @@ a:hover {
     font-size: 16px;
   }
 
-  .hero-play {
-    top: 16px;
-    right: 16px;
-    bottom: auto;
-  }
-
   .hero-caption {
     bottom: 16px;
     left: 16px;
@@ -1459,6 +1434,16 @@ a:hover {
   .core-functions,
   .stats-grid {
     grid-template-columns: 1fr;
+  }
+
+  .values-band li {
+    padding: 22px 0 28px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .values-band li:last-child {
+    border-bottom: 0;
   }
 
   .news-grid {

@@ -49,11 +49,7 @@
   var band = document.querySelector('.hero-video') || document.querySelector('.video-band') || document.querySelector('.video-player');
   if (band) {
     var video = band.querySelector('video');
-    var playButton = band.querySelector('.hero-play') || band.querySelector('.video-band-play');
     var note = band.querySelector('.video-error-note');
-    var label = playButton ? playButton.querySelector('.video-band-play-label, .hero-play-label') : null;
-    var icon = playButton ? playButton.querySelector('.play-icon') : null;
-    var wantsPlay = false;
     var hls = null;
     var hlsRetries = 0;
     var retryTimer = null;
@@ -80,17 +76,9 @@
       if (note) note.hidden = true;
     }
 
-    function setPlayState(playing) {
-      if (!playButton || !label) return;
-      playButton.classList.toggle('is-playing', playing);
-      label.textContent = playing ? 'Pause' : 'Play the mission';
-      if (icon) icon.textContent = playing ? '❚❚' : '▶';
-      playButton.setAttribute('aria-label', playing ? 'Pause the mission statement' : 'Play the mission statement');
-      playButton.setAttribute('aria-pressed', playing ? 'true' : 'false');
-    }
-
-    function attemptPlay() {
+    function playVideo() {
       if (!video) return;
+      video.muted = true;
       var promise = video.play();
       if (promise && promise.catch) {
         promise.catch(function () {
@@ -107,7 +95,7 @@
 
     if (video) {
       if (window.Hls && Hls.isSupported()) {
-        hls = new Hls({ autoStartLoad: false });
+        hls = new Hls({ autoStartLoad: true });
         window.__missionHls = hls;
         window.__hlsErrors = [];
         hls.loadSource(VIDEO_SOURCE);
@@ -115,11 +103,7 @@
 
         hls.on(Hls.Events.MANIFEST_PARSED, function () {
           clearNote();
-          if (wantsPlay) attemptPlay();
-        });
-
-        hls.on(Hls.Events.PLAYING, function () {
-          setPlayState(true);
+          playVideo();
         });
 
         hls.on(Hls.Events.ERROR, function (event, data) {
@@ -142,38 +126,14 @@
 
           if (retryTimer) clearTimeout(retryTimer);
           retryTimer = null;
-          setPlayState(false);
           showNote('The video could not be loaded.', DVIDS_PAGE);
         });
       } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
         video.src = VIDEO_SOURCE;
-        video.addEventListener('loadedmetadata', function () {
-          if (wantsPlay) attemptPlay();
-        });
+        video.addEventListener('loadedmetadata', playVideo);
       } else {
         showNote('This browser cannot play the HLS stream.', DVIDS_PAGE);
       }
-    }
-
-    if (playButton) {
-      playButton.addEventListener('click', function () {
-        if (!video) return;
-        if (!video.paused) {
-          video.pause();
-          return;
-        }
-        wantsPlay = true;
-        if (label) label.textContent = 'Loading…';
-        playButton.disabled = false;
-        if (hls) hls.startLoad();
-        attemptPlay();
-      });
-    }
-
-    if (video) {
-      video.addEventListener('play', function () { setPlayState(true); });
-      video.addEventListener('pause', function () { setPlayState(false); });
-      video.addEventListener('ended', function () { setPlayState(false); });
     }
   }
 })();
