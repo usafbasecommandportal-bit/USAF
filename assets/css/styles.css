@@ -1041,7 +1041,8 @@ a:hover {
 }
 
 .photo-feature {
-  margin: 0 0 24px;
+  max-width: 760px;
+  margin: 0 auto 24px;
   background: none;
   border: 0;
 }
