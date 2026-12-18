@@ -237,7 +237,7 @@ a:hover {
 .hero {
   position: relative;
   isolation: isolate;
-  min-height: min(92vh, 900px);
+  min-height: min(80vh, 780px);
   display: flex;
   align-items: center;
   background: var(--af-blue-3);
