@@ -1105,29 +1105,39 @@ a:hover {
 .news-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 34px;
-  margin-bottom: 54px;
+  gap: 0 34px;
+  margin-bottom: 40px;
 }
 
 .news-card {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
   margin: 0;
+  padding: 22px 0;
   background: none;
   border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.news-card:first-child {
+  border-top: 3px solid var(--af-blue);
 }
 
 .news-card img {
-  width: 100%;
-  aspect-ratio: 16 / 9;
+  width: 140px;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
 }
 
 .news-card .body {
-  padding: 18px 0 0;
+  padding: 0;
 }
 
 .news-card .cat {
-  margin: 0 0 8px;
-  font-size: 11px;
+  margin: 0 0 6px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -1135,16 +1145,21 @@ a:hover {
 }
 
 .news-card h3 {
-  margin: 0 0 10px;
-  font-size: 22px;
-  line-height: 1.2;
+  margin: 0 0 8px;
+  font-size: 19px;
+  line-height: 1.25;
   color: var(--af-blue-3);
 }
 
 .news-card p {
-  margin: 0 0 16px;
-  font-size: 14px;
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.45;
   color: var(--muted);
+}
+
+.news-card .read-more {
+  margin-top: 0;
 }
 
 .read-more {
@@ -1644,6 +1659,22 @@ a:hover {
 
   .news-grid {
     gap: 26px;
+  }
+
+  .news-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .news-card {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 18px 0;
+  }
+
+  .news-card img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
   }
 
   .footer-grid {
