@@ -1,0 +1,81 @@
+<%- include('partials/head', { title: 'Edit user' }) %>
+<body class="page-admin-user-form">
+  <%- include('partials/header') %>
+
+  <main id="main" class="shell">
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Administration</p>
+        <h1>Edit user</h1>
+        <p>Update the account role, personnel link, active state, or password.</p>
+      </div>
+      <div class="head-actions">
+        <a class="btn btn-secondary" href="/admin/users">Back to users</a>
+      </div>
+    </div>
+
+    <% const f = typeof form !== 'undefined' && form ? form : null; %>
+    <% const values = f || { displayName: user.display_name, role: user.role, personnelId: user.personnel_id, isActive: user.is_active }; %>
+
+    <% if (errors.general) { %>
+      <div class="alert alert-error" role="alert"><%= errors.general %></div>
+    <% } %>
+
+    <form method="post" action="/admin/users/<%= user.id %>" class="form form-grid">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" value="<%= user.email %>" disabled>
+        <span class="help">Email cannot be changed in this prototype.</span>
+      </div>
+
+      <div class="field">
+        <label for="displayName">Display name *</label>
+        <input id="displayName" name="displayName" type="text" value="<%= values.displayName %>" required maxlength="120">
+        <% if (errors.displayName) { %><span class="error"><%= errors.displayName %></span><% } %>
+      </div>
+
+      <div class="field">
+        <label for="role">Role *</label>
+        <select id="role" name="role" required>
+          <option value="admin" <%= values.role === 'admin' ? 'selected' : '' %>>Admin</option>
+          <option value="officer" <%= values.role === 'officer' ? 'selected' : '' %>>Officer</option>
+          <option value="personnel" <%= values.role === 'personnel' ? 'selected' : '' %>>Personnel</option>
+        </select>
+        <% if (errors.role) { %><span class="error"><%= errors.role %></span><% } %>
+      </div>
+
+      <div class="field">
+        <label for="personnelId">Linked personnel record</label>
+        <select id="personnelId" name="personnelId">
+          <option value="">No link</option>
+          <% personnelOptions.forEach((person) => { %>
+            <option value="<%= person.id %>" <%= values.personnelId === person.id ? 'selected' : '' %>><%= person.id %> — <%= person.name %></option>
+          <% }) %>
+        </select>
+        <% if (errors.personnelId) { %><span class="error"><%= errors.personnelId %></span><% } %>
+      </div>
+
+      <div class="checkbox-line">
+        <input id="isActive" name="isActive" type="checkbox" <%= values.isActive ? 'checked' : '' %>>
+        <label for="isActive">Account active</label>
+      </div>
+
+      <div class="field full">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" minlength="10" placeholder="Leave blank to keep the current password">
+        <span class="help">At least 10 characters if a new password is required.</span>
+        <% if (errors.password) { %><span class="error"><%= errors.password %></span><% } %>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Save changes</button>
+        <a class="text-link" href="/admin/users">Cancel</a>
+      </div>
+    </form>
+  </main>
+
+  <%- include('partials/footer') %>
+</body>
+</html>

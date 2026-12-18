@@ -1,0 +1,103 @@
+<%- include('partials/head', { title: 'Personnel record' }) %>
+<body class="page-personnel">
+  <%- include('partials/header') %>
+
+  <main id="main" class="shell">
+    <% const assignmentList = [...(person.assignments || [])].sort((a, b) => b.startDate.localeCompare(a.startDate)); %>
+
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Personnel record</p>
+        <h1><%= person.name %></h1>
+        <p><%= person.rank %> · <%= person.component %> · <%= person.status %>
+          <% if (isOwner) { %>· <span class="status status-active">Your record</span><% } %>
+        </p>
+      </div>
+      <div class="head-actions">
+        <a class="btn btn-secondary" href="/roster">Back to roster</a>
+        <% if (canEdit) { %>
+          <a class="btn btn-primary" href="/personnel/<%= person.id %>/edit">Edit record</a>
+        <% } %>
+      </div>
+    </div>
+
+    <% if (message) { %>
+      <div class="alert alert-success" role="status"><%= message %></div>
+    <% } %>
+
+    <section class="profile-grid">
+      <div class="profile-card">
+        <div class="profile-head">
+          <span class="initials" aria-hidden="true"><%= person.name.split(' ').map((part) => part[0]).join('').toUpperCase() %></span>
+          <div>
+            <h2>Record details</h2>
+            <p><%= person.specialty %> · <%= person.clearance %></p>
+          </div>
+        </div>
+        <dl class="deflist">
+          <div><dt>Rank</dt><dd><%= person.rank %></dd></div>
+          <div><dt>Component</dt><dd><%= person.component %></dd></div>
+          <div><dt>Specialty</dt><dd><%= person.specialty %></dd></div>
+          <div><dt>Status</dt><dd><%= person.status %></dd></div>
+          <div><dt>Unit</dt><dd><%= person.unit %></dd></div>
+          <div><dt>Base</dt><dd><%= person.base %></dd></div>
+          <div><dt>Email</dt><dd><%= person.email %></dd></div>
+          <div><dt>Phone</dt><dd><%= person.phone %></dd></div>
+          <div><dt>Start date</dt><dd><%= person.startDate %></dd></div>
+          <div><dt>Last updated</dt><dd><%= person.updatedAt ? new Date(person.updatedAt).toLocaleDateString() : '—' %></dd></div>
+        </dl>
+      </div>
+
+      <aside class="profile-aside">
+        <div class="card">
+          <h2>Biography</h2>
+          <p><%= person.bio %></p>
+        </div>
+        <div class="card">
+          <h2>Assignment history</h2>
+          <% if (assignmentList.length === 0) { %>
+            <p class="muted">No assignment history recorded.</p>
+          <% } else { %>
+            <ol class="assignment-list">
+              <% assignmentList.forEach((assignment) => { %>
+                <li>
+                  <div class="assignment-top">
+                    <span class="assignment-role"><%= assignment.role %></span>
+                    <span class="assignment-flag <%= assignment.current ? 'assignment-current' : '' %>">
+                      <%= assignment.current ? 'Current' : 'Past' %>
+                    </span>
+                  </div>
+                  <div class="muted"><%= assignment.unit %></div>
+                  <div class="assignment-dates">
+                    <%= assignment.startDate %><%= assignment.endDate ? ' – ' + assignment.endDate : ' – present' %>
+                  </div>
+                </li>
+              <% }) %>
+            </ol>
+          <% } %>
+        </div>
+        <div class="card card-rule">
+          <h2>Skills</h2>
+          <ul class="skill-list">
+            <% person.skills.forEach((skill) => { %>
+              <li><%= skill %></li>
+            <% }) %>
+          </ul>
+        </div>
+        <% if (canEdit) { %>
+          <div class="card danger-card">
+            <h2>Danger zone</h2>
+            <p>Deleting a record removes it from the directory. This action is audited.</p>
+            <form method="post" action="/personnel/<%= person.id %>/delete" data-confirm="Delete this personnel record? This cannot be undone.">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button class="btn btn-danger" type="submit">Delete record</button>
+            </form>
+          </div>
+        <% } %>
+      </aside>
+    </section>
+  </main>
+
+  <%- include('partials/footer') %>
+</body>
+</html>

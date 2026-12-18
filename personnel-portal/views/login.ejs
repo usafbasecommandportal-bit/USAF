@@ -1,0 +1,68 @@
+<%- include('partials/head', { title: 'Sign in' }) %>
+<body class="page-login">
+  <%- include('partials/header') %>
+
+  <main id="main" class="auth-main">
+    <div class="auth-shell">
+      <section class="auth-aside">
+        <p class="eyebrow">U.S. Air Force · <%= typeof mode !== 'undefined' ? mode : 'Demo' %></p>
+        <h1>Personnel directory</h1>
+        <p class="lead">A role-based portal for reviewing fictional personnel records. Records live in Riak KV; accounts, sessions, and audit data live in PostgreSQL.</p>
+
+        <% if (showDemoAccounts) { %>
+          <div class="demo-credentials">
+            <h2>Demo accounts</h2>
+            <table>
+              <thead>
+                <tr><th scope="col">Account</th><th scope="col">Role</th></tr>
+              </thead>
+              <tbody>
+                <% demoAccounts.forEach((account) => { %>
+                  <tr>
+                    <td><code><%= account.email %></code></td>
+                    <td><%= account.role %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+            <p class="fine">Local prototype credentials are documented outside this page. Do not use them in production.</p>
+          </div>
+        <% } else { %>
+          <div class="demo-credentials">
+            <h2>Production access</h2>
+            <p>Use an administrator-provisioned account. Demo account listings are disabled in this deployment.</p>
+          </div>
+        <% } %>
+      </section>
+
+      <section class="auth-panel">
+        <h2>Sign in</h2>
+        <% if (message) { %>
+          <div class="alert alert-success" role="status"><%= message %></div>
+        <% } %>
+        <% if (error) { %>
+          <div class="alert alert-error" role="alert"><%= error %></div>
+        <% } %>
+
+        <form method="post" action="/login" class="form">
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="username" required autofocus>
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+          </div>
+          <button class="btn btn-primary" type="submit">Sign in</button>
+        </form>
+
+        <div class="auth-foot">
+          <%= typeof mode !== 'undefined' && mode === 'Production' ? 'Use approved authentication and the deployed access controls.' : 'Prototype access is local. In production, use approved authentication and a hardened deployment.' %>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <%- include('partials/footer') %>
+</body>
+</html>

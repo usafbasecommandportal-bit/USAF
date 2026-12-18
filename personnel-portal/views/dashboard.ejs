@@ -1,0 +1,138 @@
+<%- include('partials/head', { title: 'Dashboard' }) %>
+<body class="page-dashboard">
+  <%- include('partials/header') %>
+
+  <main id="main" class="shell">
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Workspace</p>
+        <h1>Welcome, <%= user.display_name %></h1>
+        <p>
+          <% if (user.role === 'personnel') { %>
+            Your profile and directory access.
+          <% } else if (user.role === 'admin') { %>
+            Manage accounts, records, and audit activity.
+          <% } else { %>
+            Review personnel records and directory access.
+          <% } %>
+        </p>
+      </div>
+      <% if (user.role !== 'personnel') { %>
+        <a class="btn btn-secondary" href="/roster">Open roster</a>
+      <% } %>
+    </div>
+
+    <% if (user.role === 'personnel') { %>
+      <section class="profile-summary">
+        <div class="profile-card">
+          <div class="profile-head">
+            <span class="initials" aria-hidden="true"><%= person.name.split(' ').map((part) => part[0]).join('').toUpperCase() %></span>
+            <div>
+              <h2><%= person.name %></h2>
+              <p><%= person.rank %> · <%= person.component %></p>
+            </div>
+          </div>
+          <dl class="deflist">
+            <div><dt>Status</dt><dd><%= person.status %></dd></div>
+            <div><dt>Specialty</dt><dd><%= person.specialty %></dd></div>
+            <div><dt>Base</dt><dd><%= person.base %></dd></div>
+            <div><dt>Unit</dt><dd><%= person.unit %></dd></div>
+            <div><dt>Email</dt><dd><%= person.email %></dd></div>
+            <div><dt>Phone</dt><dd><%= person.phone %></dd></div>
+          </dl>
+          <a class="btn btn-primary" href="/personnel/<%= person.id %>">View my profile</a>
+        </div>
+        <aside class="profile-aside">
+          <div class="card">
+            <h2>Directory</h2>
+            <p><%= stats.total %> records in the directory; <%= stats.active %> active.</p>
+            <a class="text-link" href="/personnel/<%= person.id %>">Open your record</a>
+          </div>
+          <div class="card card-rule">
+            <h2>Access</h2>
+            <p>Personnel accounts can view their own record. Contact an administrator for changes.</p>
+          </div>
+        </aside>
+      </section>
+    <% } else { %>
+      <section class="stats" aria-label="Directory summary">
+        <div class="stat">
+          <span class="stat-label">Total records</span>
+          <span class="stat-value"><%= stats.total %></span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Active</span>
+          <span class="stat-value"><%= stats.active %></span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Components</span>
+          <span class="stat-value"><%= Object.keys(stats.byComponent).length %></span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Your role</span>
+          <span class="stat-value"><%= user.role %></span>
+        </div>
+      </section>
+
+      <section class="dashboard-grid">
+        <div class="card card-rule">
+          <h2>Directory</h2>
+          <p>Browse the fictional roster, filter by component and status, and open an individual record.</p>
+          <a class="btn btn-primary" href="/roster">Open roster</a>
+        </div>
+        <% if (user.role === 'admin') { %>
+          <div class="card card-rule">
+            <h2>Administration</h2>
+            <p>Manage accounts, create and edit personnel records, and review audit entries.</p>
+            <div class="admin-actions">
+              <a class="btn btn-secondary" href="/admin/users">Users</a>
+              <a class="btn btn-secondary" href="/admin/personnel">Records</a>
+              <a class="btn btn-secondary" href="/admin/import">Import</a>
+              <a class="btn btn-secondary" href="/admin/reports">Reports</a>
+              <a class="btn btn-secondary" href="/admin/audit">Audit</a>
+            </div>
+          </div>
+        <% } %>
+      </section>
+
+      <% if (user.role === 'admin') { %>
+        <section class="card">
+          <div class="page-head flush">
+            <div>
+              <p class="eyebrow">Recent</p>
+              <h2>Activity</h2>
+            </div>
+            <a class="text-link" href="/admin/audit">Full audit log</a>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th scope="col">When</th><th scope="col">Actor</th><th scope="col">Action</th><th scope="col">Target</th></tr>
+              </thead>
+              <tbody>
+                <% if (auditRows.length === 0) { %>
+                  <tr><td colspan="4" class="muted">No audit entries yet.</td></tr>
+                <% } %>
+                <% auditRows.forEach((entry) => { %>
+                  <tr>
+                    <td><%= new Date(entry.created_at).toLocaleString() %></td>
+                    <td><%= entry.actor_name || 'System' %></td>
+                    <td><%= entry.action %></td>
+                    <td><%= entry.entity_type %><%= entry.entity_id ? ` / ${entry.entity_id}` : '' %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      <% } %>
+    <% } %>
+
+    <section class="store-note">
+      <strong>Data stores:</strong> personnel records are stored in Riak KV; account credentials, sessions, and the audit log are stored in PostgreSQL. This is a local demo prototype.
+    </section>
+  </main>
+
+  <%- include('partials/footer') %>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<%- include('partials/head', { title: 'Error' }) %>
+<body class="page-error">
+  <%- include('partials/header') %>
+
+  <main id="main" class="shell error-page">
+    <div class="card">
+      <p class="eyebrow">Error <%= status %></p>
+      <h1><%= title %></h1>
+      <p><%= message %></p>
+      <% if (typeof errorId !== 'undefined' && errorId) { %>
+        <p class="muted">Reference: <code><%= errorId %></code></p>
+      <% } %>
+      <div class="admin-actions">
+        <% if (user) { %>
+          <a class="btn btn-primary" href="/dashboard">Back to dashboard</a>
+        <% } else { %>
+          <a class="btn btn-primary" href="/login">Back to sign in</a>
+        <% } %>
+      </div>
+    </div>
+  </main>
+
+  <%- include('partials/footer') %>
+</body>
+</html>
