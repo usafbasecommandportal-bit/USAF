@@ -1,0 +1,6 @@
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Keep 14 backups in the configured BACKUP_DIR. The app must run as a user
+# that can read the data stores and write that directory.
+*/30 * * * * cd /opt/personnel-portal && /usr/bin/node scripts/backup.js --keep 14 >> /var/log/personnel-portal/backup.log 2>&1

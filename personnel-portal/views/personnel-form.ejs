@@ -1,0 +1,132 @@
+<%- include('partials/head', { title: isEdit ? 'Edit personnel record' : 'Add personnel record' }) %>
+<%
+const assignmentsText = (person.assignments || []).map((assignment) => [
+  assignment.unit,
+  assignment.role,
+  assignment.startDate,
+  assignment.endDate || ''
+].join(' | ')).join('\n');
+%>
+<body class="page-personnel-form">
+  <%- include('partials/header') %>
+
+  <main id="main" class="shell">
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Admin</p>
+        <h1><%= isEdit ? 'Edit personnel record' : 'Add personnel record' %></h1>
+        <p>Fields marked with an asterisk are required. All records remain fictional demo data.</p>
+      </div>
+      <div class="head-actions">
+        <a class="btn btn-secondary" href="<%= isEdit ? '/personnel/' + person.id : '/admin/personnel' %>">Cancel</a>
+      </div>
+    </div>
+
+    <% if (errors.general) { %>
+      <div class="alert alert-error" role="alert"><%= errors.general %></div>
+    <% } %>
+
+    <form method="post" action="<%= isEdit ? '/personnel/' + person.id : '/personnel' %>" class="form form-grid">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="branch" value="U.S. Air Force">
+
+      <div class="field">
+        <label for="name">Name *</label>
+        <input id="name" name="name" type="text" value="<%= person.name %>" required maxlength="120">
+        <% if (errors.name) { %><span class="error"><%= errors.name %></span><% } %>
+      </div>
+
+      <div class="field">
+        <label for="rank">Rank *</label>
+        <input id="rank" name="rank" type="text" value="<%= person.rank %>" required maxlength="80">
+        <% if (errors.rank) { %><span class="error"><%= errors.rank %></span><% } %>
+      </div>
+
+      <div class="field">
+        <label for="component">Component *</label>
+        <select id="component" name="component" required>
+          <option value="">Choose a component</option>
+          <option value="Active Duty" <%= person.component === 'Active Duty' ? 'selected' : '' %>>Active Duty</option>
+          <option value="Air Force Reserve" <%= person.component === 'Air Force Reserve' ? 'selected' : '' %>>Air Force Reserve</option>
+          <option value="Air National Guard" <%= person.component === 'Air National Guard' ? 'selected' : '' %>>Air National Guard</option>
+          <option value="Civilian" <%= person.component === 'Civilian' ? 'selected' : '' %>>Civilian</option>
+        </select>
+        <% if (errors.component) { %><span class="error"><%= errors.component %></span><% } %>
+      </div>
+
+      <div class="field">
+        <label for="status">Status *</label>
+        <select id="status" name="status" required>
+          <option value="Active" <%= person.status === 'Active' ? 'selected' : '' %>>Active</option>
+          <option value="Inactive" <%= person.status === 'Inactive' ? 'selected' : '' %>>Inactive</option>
+          <option value="Separated" <%= person.status === 'Separated' ? 'selected' : '' %>>Separated</option>
+        </select>
+        <% if (errors.status) { %><span class="error"><%= errors.status %></span><% } %>
+      </div>
+
+      <div class="field">
+        <label for="specialty">Specialty *</label>
+        <input id="specialty" name="specialty" type="text" value="<%= person.specialty %>" required maxlength="120">
+        <% if (errors.specialty) { %><span class="error"><%= errors.specialty %></span><% } %>
+      </div>
+
+      <div class="field">
+        <label for="unit">Unit</label>
+        <input id="unit" name="unit" type="text" value="<%= person.unit %>" maxlength="160">
+      </div>
+
+      <div class="field">
+        <label for="base">Base</label>
+        <input id="base" name="base" type="text" value="<%= person.base %>" maxlength="160">
+      </div>
+
+      <div class="field">
+        <label for="email">Email *</label>
+        <input id="email" name="email" type="email" value="<%= person.email %>" required maxlength="240">
+        <% if (errors.email) { %><span class="error"><%= errors.email %></span><% } %>
+      </div>
+
+      <div class="field">
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" type="tel" value="<%= person.phone %>" maxlength="40">
+      </div>
+
+      <div class="field">
+        <label for="clearance">Clearance</label>
+        <input id="clearance" name="clearance" type="text" value="<%= person.clearance %>" maxlength="80">
+      </div>
+
+      <div class="field">
+        <label for="startDate">Start date *</label>
+        <input id="startDate" name="startDate" type="date" value="<%= person.startDate %>" required>
+        <% if (errors.startDate) { %><span class="error"><%= errors.startDate %></span><% } %>
+      </div>
+
+      <div class="field full">
+        <label for="bio">Biography</label>
+        <textarea id="bio" name="bio" maxlength="4000"><%= person.bio %></textarea>
+      </div>
+
+      <div class="field full">
+        <label for="skills">Skills</label>
+        <textarea id="skills" name="skills" maxlength="1000" placeholder="Comma-separated skills"><%= person.skills.join(', ') %></textarea>
+        <span class="help">Separate skills with commas or new lines. Up to 20 skills.</span>
+      </div>
+
+      <div class="field full">
+        <label for="assignments">Assignment history</label>
+        <textarea id="assignments" name="assignments" maxlength="4000" placeholder="Unit | Role | Start Date | End Date"><%= assignmentsText %></textarea>
+        <span class="help">One assignment per line: <code>Unit | Role | Start Date | End Date</code>. Leave End blank for a current assignment. Up to 20 lines; leaving the field blank clears the history.</span>
+        <% if (errors.assignments) { %><span class="error"><%= errors.assignments %></span><% } %>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Save record</button>
+        <a class="text-link" href="<%= isEdit ? '/personnel/' + person.id : '/admin/personnel' %>">Cancel</a>
+      </div>
+    </form>
+  </main>
+
+  <%- include('partials/footer') %>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<%- include('partials/head', { title: 'Reports' }) %>
+<body class="page-admin">
+  <%- include('partials/header') %>
+
+  <main id="main" class="shell">
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Admin</p>
+        <h1>Reports</h1>
+        <p class="muted">Directory totals and data-quality checks for the current personnel records.</p>
+      </div>
+      <a class="btn btn-secondary" href="/admin">Back to admin</a>
+    </div>
+
+    <section class="dashboard-grid">
+      <div class="card">
+        <h2>Directory</h2>
+        <div class="report-stats">
+          <div><strong><%= peopleCount %></strong><span>total records</span></div>
+          <div><strong><%= activeCount %></strong><span>active</span></div>
+          <div><strong><%= dataQuality.noAssignments %></strong><span>no assignment history</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>By component</h2>
+        <div class="table-wrap">
+          <table class="data-table compact">
+            <thead><tr><th scope="col">Component</th><th scope="col">Count</th></tr></thead>
+            <tbody>
+              <% Object.entries(byComponent).forEach(([component, count]) => { %>
+                <tr><td><%= component %></td><td class="num"><%= count %></td></tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>By status</h2>
+        <div class="table-wrap">
+          <table class="data-table compact">
+            <thead><tr><th scope="col">Status</th><th scope="col">Count</th></tr></thead>
+            <tbody>
+              <% Object.entries(byStatus).forEach(([status, count]) => { %>
+                <tr><td><%= status %></td><td class="num"><%= count %></td></tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>By branch</h2>
+        <div class="table-wrap">
+          <table class="data-table compact">
+            <thead><tr><th scope="col">Branch</th><th scope="col">Count</th></tr></thead>
+            <tbody>
+              <% Object.entries(byBranch).forEach(([branch, count]) => { %>
+                <tr><td><%= branch %></td><td class="num"><%= count %></td></tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Top units</h2>
+        <div class="table-wrap">
+          <table class="data-table compact">
+            <thead><tr><th scope="col">Unit</th><th scope="col">Count</th></tr></thead>
+            <tbody>
+              <% if (topUnits.length === 0) { %>
+                <tr><td colspan="2" class="muted">No units recorded.</td></tr>
+              <% } else { %>
+                <% topUnits.forEach((entry) => { %>
+                  <tr><td><%= entry.name %></td><td class="num"><%= entry.count %></td></tr>
+                <% }) %>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Data quality</h2>
+        <div class="table-wrap">
+          <table class="data-table compact">
+            <thead><tr><th scope="col">Check</th><th scope="col">Records</th></tr></thead>
+            <tbody>
+              <tr><td>Missing email</td><td class="num"><%= dataQuality.missingEmail %></td></tr>
+              <tr><td>Missing phone</td><td class="num"><%= dataQuality.missingPhone %></td></tr>
+              <tr><td>Missing unit</td><td class="num"><%= dataQuality.missingUnit %></td></tr>
+              <tr><td>No assignment history</td><td class="num"><%= dataQuality.noAssignments %></td></tr>
+              <tr><td>Total records</td><td class="num"><%= dataQuality.total %></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <%- include('partials/footer') %>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<%- include('partials/head', { title: 'Audit log' }) %>
+<body class="page-admin-audit">
+  <%- include('partials/header') %>
+
+  <main id="main" class="shell">
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Administration</p>
+        <h1>Audit log</h1>
+        <p>Recent account and personnel actions from PostgreSQL.</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <caption class="visually-hidden">Audit log entries</caption>
+        <thead>
+          <tr><th scope="col">When</th><th scope="col">Actor</th><th scope="col">Action</th><th scope="col">Target</th><th scope="col">Details</th><th scope="col">IP</th></tr>
+        </thead>
+        <tbody>
+          <% if (entries.length === 0) { %>
+            <tr><td colspan="6" class="empty">No audit entries yet.</td></tr>
+          <% } %>
+          <% entries.forEach((entry) => { %>
+            <tr>
+              <td><%= new Date(entry.created_at).toLocaleString() %></td>
+              <td><%= entry.actor_name || 'System' %></td>
+              <td><%= entry.action %></td>
+              <td><%= entry.entity_type %><%= entry.entity_id ? ` / ${entry.entity_id}` : '' %></td>
+              <td class="muted-small"><%= JSON.stringify(entry.details || {}) %></td>
+              <td class="muted-small"><%= entry.ip || '—' %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <%- include('partials/footer') %>
+</body>
+</html>

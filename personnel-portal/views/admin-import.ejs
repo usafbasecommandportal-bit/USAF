@@ -1,0 +1,109 @@
+<%- include('partials/head', { title: 'Bulk import' }) %>
+<body class="page-admin">
+  <%- include('partials/header') %>
+
+  <main id="main" class="shell">
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Admin</p>
+        <h1>Bulk import</h1>
+        <p class="muted">Validate a CSV, review the results, then import valid records.</p>
+      </div>
+      <a class="btn btn-secondary" href="/admin">Back to admin</a>
+    </div>
+
+    <% if (message) { %>
+      <div class="alert alert-success" role="status"><%= message %></div>
+    <% } %>
+    <% if (fatal) { %>
+      <div class="alert alert-error" role="alert"><%= fatal %></div>
+    <% } %>
+
+    <section class="card">
+      <h2>CSV data</h2>
+      <p>
+        Paste a CSV export with headers in the first row. Required columns:
+        <code>name</code>, <code>rank</code>, <code>component</code>, <code>specialty</code>,
+        <code>startDate</code>, and <code>email</code>. Other columns are optional.
+        Quote any field that contains a comma or newline. Each valid row is added as a new
+        record with one current assignment based on its unit, specialty, and start date.
+      </p>
+
+      <form method="post" action="/admin/import" class="form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="field">
+          <label for="csv">CSV data</label>
+          <textarea id="csv" name="csv" rows="14" spellcheck="false" placeholder="name,rank,component,specialty,startDate,email"><%= csv %></textarea>
+          <span class="help">
+            Optional columns: <code>branch</code>, <code>unit</code>, <code>base</code>,
+            <code>phone</code>, <code>status</code>, <code>clearance</code>, <code>bio</code>,
+            <code>skills</code>. Emails must be unique.
+          </span>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">Dry run</button>
+          <a class="btn btn-secondary" href="/admin/import/template" download>Download template</a>
+        </div>
+      </form>
+    </section>
+
+    <% if (summary) { %>
+      <section class="card">
+        <h2>Preview</h2>
+        <div class="import-summary" aria-label="Import summary">
+          <div><strong><%= summary.total %></strong><span>rows</span></div>
+          <div><strong><%= summary.valid %></strong><span>valid</span></div>
+          <div><strong><%= summary.invalid %></strong><span>invalid</span></div>
+        </div>
+
+        <% if (message) { %>
+          <div class="alert alert-error" role="alert"><%= message %></div>
+        <% } %>
+
+        <div class="table-wrap">
+          <table class="data-table compact">
+            <thead>
+              <tr>
+                <th scope="col">Row</th>
+                <th scope="col">Name</th>
+                <th scope="col">Email</th>
+                <th scope="col">Result</th>
+                <th scope="col">Issues</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% rows.forEach((row) => { %>
+                <tr class="<%= Object.keys(row.errors).length ? 'row-error' : '' %>">
+                  <td><%= row.line %></td>
+                  <td><%= row.data.name || '—' %></td>
+                  <td><%= row.data.email || '—' %></td>
+                  <td><%= Object.keys(row.errors).length ? 'Needs attention' : 'Valid' %></td>
+                  <td><%= Object.keys(row.errors).length ? Object.values(row.errors).join(' ') : '—' %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+
+        <% if (summary.invalid === 0 && summary.valid > 0) { %>
+          <form method="post" action="/admin/import" class="form import-commit">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <input type="hidden" name="commit" value="yes">
+            <textarea name="csv" class="visually-hidden" readonly aria-hidden="true" tabindex="-1"><%= csv %></textarea>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">
+                Import <%= summary.valid %> record<%= summary.valid === 1 ? '' : 's' %>
+              </button>
+              <span class="help">This writes the validated rows. Re-run a dry run after editing the CSV.</span>
+            </div>
+          </form>
+        <% } else { %>
+          <p class="muted">Fix the errors before importing. The import button stays hidden until the preview has no errors.</p>
+        <% } %>
+      </section>
+    <% } %>
+  </main>
+
+  <%- include('partials/footer') %>
+</body>
+</html>

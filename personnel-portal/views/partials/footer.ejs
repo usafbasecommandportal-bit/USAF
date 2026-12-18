@@ -1,0 +1,23 @@
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div>
+      <strong>Personnel Portal</strong>
+      <p><%= typeof mode !== 'undefined' && mode === 'Production' ? 'Production build.' : 'Demo prototype.' %> All records are fictional. Do not use this site for real personnel or sensitive data.</p>
+    </div>
+    <div>
+      <strong>Data stores</strong>
+      <p>Personnel records: Riak KV. Accounts, sessions, and audit log: PostgreSQL.</p>
+    </div>
+    <div>
+      <strong>Public site</strong>
+      <p><a href="https://usafbasecommandportal-bit.github.io/USAF/">U.S. Air Force informational site</a></p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span><%= typeof mode !== 'undefined' && mode === 'Production' ? 'Production build' : 'Demo build' %><%= typeof mode !== 'undefined' && mode === 'Production' ? '' : ' · Local prototype' %></span>
+    <span>Fictional data only</span>
+  </div>
+</footer>
+<script src="/js/app.js" defer></script>
+</body>
+</html>
