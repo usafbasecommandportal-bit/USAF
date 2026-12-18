@@ -1312,44 +1312,6 @@ a:hover {
   color: #a9b8c4;
 }
 
-.video-card {
-  position: relative;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  background:
-    radial-gradient(circle at 50% 45%, rgba(255, 182, 18, 0.2), transparent 45%),
-    linear-gradient(135deg, #0d2b45, #061623);
-  aspect-ratio: 16 / 10;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 18px;
-  text-align: center;
-  padding: 32px;
-}
-
-.play-ring {
-  width: 86px;
-  height: 86px;
-  border-radius: 50%;
-  display: grid;
-  place-content: center;
-  background: var(--af-gold);
-  color: var(--af-blue-3);
-  box-shadow: 0 0 0 12px rgba(255, 182, 18, 0.14);
-}
-
-.video-card p {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.5;
-  color: #e6edf3;
-}
-
-.video-card .small {
-  font-size: 12px;
-  color: #a9b8c4;
-}
-
 /* --------------------------------------------------------------------------
    Footer
    -------------------------------------------------------------------------- */
