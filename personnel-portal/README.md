@@ -157,7 +157,7 @@ This build accepts pasted CSV rather than multipart file uploads.
 - Session revocation is immediate server-side: password, role, active-state, or personnel-link changes revoke the account's sessions, and the admin UI has a direct revoke action. A self password change clears the current session.
 - Sessions expire after eight hours and idle/sliding expiry is applied. The rate-limit store is in-memory, so it is per app instance and resets on restart; use a single instance or a shared store for multiple instances.
 - `/healthz` checks process liveness; `/readyz` checks PostgreSQL and returns 503 when unavailable.
-- `npm run backup` writes a timestamped PostgreSQL dump and manifest; `npm run restore:drill` restores into a throwaway database, verifies counts, and smoke-tests the restored app. Backups are single-store snapshots; take them during low write activity or accept a short consistency window.
+- `npm run backup` writes a timestamped PostgreSQL dump and manifest; `npm run restore:drill` restores into a throwaway database, verifies counts and user links, and smoke-tests the restored app. Backups are single-store snapshots; take them during low write activity or accept a short consistency window.
 - This prototype uses local development credentials and demo seed data. Do not use `npm run setup`/`seed` in production with real personnel. Use a secrets manager or `_FILE` injection, TLS, a hardened PostgreSQL network, tested backups, and real authentication. Do not expose the raw database publicly.
 
 ## Tests and smoke verification
@@ -183,7 +183,7 @@ The project was also exercised with a live server:
 - changing a user's password revoked that user's existing sessions, and an explicit revoke-sessions action did the same; a self password change ended the current session and redirected to `/login?password_changed=1`;
 - login throttling returned 401 for the first five failures and 429 for the sixth, while a different account could still sign in;
 - `/healthz` returned JSON OK and `/readyz` returned 503 with PostgreSQL unavailable, then 200 after recovery;
-- `npm run backup` produced timestamped PostgreSQL dumps and manifests, and `npm run restore:drill` restored into a throwaway database, passed count/session verification, and smoke-tested login and `/dashboard` against the restored app.
+- `npm run backup` produced timestamped PostgreSQL dumps and manifests, and `npm run restore:drill` restored into a throwaway database, passed count/session/user-link verification, and smoke-tested login and `/dashboard` against the restored app.
 
 ## Project layout
 

@@ -164,11 +164,18 @@ async function main() {
         throw new Error(`Session count mismatch: ${rows[0].sessions} restored, backup says ${manifest.sessionCount}.`);
       }
 
-      await smokeRestoredApp(targetUrl);
+      const verify = spawnSync(process.execPath, ['scripts/verify-postgres.js'], {
+            cwd: process.cwd(),
+            stdio: 'inherit',
+            env: { ...process.env, DATABASE_URL: targetUrl.toString() }
+          });
+          if (verify.status !== 0) throw new Error('PostgreSQL verification failed.');
 
-      console.log(
-        `RESTORE DRILL PASSED: ${manifest.personnelCount} personnel, ${manifest.userCount} users, ${manifest.auditCount} audit rows, ${rows[0].sessions} sessions.`
-      );
+          await smokeRestoredApp(targetUrl);
+
+          console.log(
+            `RESTORE DRILL PASSED: ${manifest.personnelCount} personnel, ${manifest.userCount} users, ${manifest.auditCount} audit rows, ${rows[0].sessions} sessions.`
+          );
     } finally {
       try {
         const cleanup = new Client({ connectionString: adminUrl.toString() });
