@@ -27,11 +27,11 @@ Status: local prototype with operational hardening implemented and verified; not
 - Admin reports with component/status/branch/unit breakdowns, top units, active count, and data-quality checks.
 - Timestamped PostgreSQL backups with manifests, retention, restricted permissions, and a restore drill into throwaway storage.
 - Deployment examples for Caddy/nginx, backup cron, and logrotate.
-- GitHub Actions workflow running `npm ci` and `npm test` for personnel-portal changes.
+- GitHub Actions workflow running `npm ci`, `npm test`, and a PostgreSQL 18 restore-drill job (seeding, CRUD smoke, restore, verifier, app smoke).
 
 ## Verification evidence
 
-- `npm test`: 14/14 passing.
+- `npm test`: 14/14 passing (PostgreSQL CRUD smoke is a separate seeded-DB script and is skipped locally without `PERSONNEL_DB_TEST=1`).
 - `npm audit`: 0 vulnerabilities.
 - Backup/restore drill passed with 30 personnel, 6 users, 0 audit rows, and 0 sessions; restored-app login and `/dashboard` smoke passed.
 - Changing a user's password or deactivating an account revoked existing sessions; the old cookie redirected to `/login`, and new credentials worked.
@@ -39,7 +39,8 @@ Status: local prototype with operational hardening implemented and verified; not
 - Login throttling returned five 401 responses followed by 429 for one account; a different account could still sign in.
 - `/readyz` returned 503 with PostgreSQL unavailable and 200 after recovery.
 - PostgreSQL verification: 30 personnel, 6 users, 0 audit rows, 0 sessions, 0 orphan user links; restore drill runs the same verifier on the restored target.
-- GitHub Actions test job passed before merge.
+- GitHub Actions test and restore-drill jobs passed before merge; the restore job also passes `npm run test:personnel-db` after seeding.
+- `npm run test:personnel-db` passed locally against the seeded PostgreSQL database (create/read/update/list/delete, cleanup verified).
 - Final local database counts: 6 users, 0 sessions, 0 audit rows, 30 personnel.
 
 ## Not verified / production gaps
@@ -75,6 +76,12 @@ Tests:
 
 ```bash
 npm test
+```
+
+The PostgreSQL CRUD smoke test needs a seeded database; CI sets `PERSONNEL_DB_TEST=1` after `npm run setup`:
+
+```bash
+PERSONNEL_DB_TEST=1 npm run test:personnel-db
 ```
 
 Backups and restore drill:
