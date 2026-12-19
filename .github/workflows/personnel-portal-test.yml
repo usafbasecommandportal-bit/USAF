@@ -56,7 +56,7 @@ jobs:
       run:
         working-directory: personnel-portal
     env:
-      DATABASE_URL: "postgresql://postgres:***@127.0.0.1:5432/personnel"
+      DATABASE_URL: "postgresql://postgres:postgres@127.0.0.1:5432/personnel"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
