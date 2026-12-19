@@ -47,7 +47,15 @@ prototype; provision real accounts through a separate, audited process.
 
 After a personnel migration, run `npm run verify:postgres` before switching
 traffic. It checks that personnel records exist and that non-null user
-`personnel_id` links resolve.
+`personnel_id` links resolve. Run the production preflight with demo accounts
+disabled and the target `DATABASE_URL` as the final gate:
+
+```sh
+SHOW_DEMO_ACCOUNTS=false NODE_ENV=production npm run preflight:production
+```
+
+It validates the production configuration, personnel/user/session/audit counts,
+and orphan user links, and exits nonzero if any check fails.
 
 ## 3. Process and health checks
 
@@ -125,5 +133,6 @@ incident occurs.
 - [ ] PostgreSQL not publicly reachable; least-privilege credentials.
 - [ ] `/healthz` and `/readyz` monitored; backup freshness monitored.
 - [ ] Restore drill passed and the procedure documented for the on-call team.
+- [ ] Production preflight passed with demo accounts disabled.
 - [ ] JSON logs collected and retained; log rotation configured.
 - [ ] Maintenance window and rollback plan for restores.
