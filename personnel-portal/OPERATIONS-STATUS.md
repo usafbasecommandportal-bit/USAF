@@ -6,7 +6,7 @@ Status: local prototype with operational hardening implemented and verified; not
 
 ## Current state
 
-- `main` contains the operational hardening; personnel-data migration is on `feat/personnel-postgres`.
+- Personnel migration is merged to `main`; production cutover and Riak decommission remain.
 - Local app: `http://localhost:3000`
 - `/healthz` and `/readyz` return 200 when PostgreSQL is available.
 - Data: 30 fictional personnel records, 6 accounts, 0 sessions, 0 audit rows.
@@ -38,6 +38,7 @@ Status: local prototype with operational hardening implemented and verified; not
 - A display-only edit did not revoke the session.
 - Login throttling returned five 401 responses followed by 429 for one account; a different account could still sign in.
 - `/readyz` returned 503 with PostgreSQL unavailable and 200 after recovery.
+- PostgreSQL verification: 30 personnel, 6 users, 0 audit rows, 0 sessions, 0 orphan user links.
 - GitHub Actions test job passed before merge.
 - Final local database counts: 6 users, 0 sessions, 0 audit rows, 30 personnel.
 
@@ -57,7 +58,7 @@ Status: local prototype with operational hardening implemented and verified; not
 3. Decide single-instance operation or implement a shared rate-limit store.
 4. Add audited provisioning/password reset and consider MFA for real personnel data.
 5. Add automated end-to-end smoke tests for revocation, throttling, readiness, and restore.
-6. Complete the production cutover: run `npm run migrate:personnel` against production, verify counts and user links, then decommission Riak and remove migration-only configuration once no rollback need remains.
+6. Run the production cutover: back up, migrate if needed, run `npm run verify:postgres`, switch traffic, and only after a rollback window decommission Riak.
 
 ## Run locally
 

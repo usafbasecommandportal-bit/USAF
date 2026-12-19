@@ -45,6 +45,10 @@ Do not run the seed/setup command against production personnel data. `npm run
 setup` creates the schema and the fictional seed records for a local
 prototype; provision real accounts through a separate, audited process.
 
+After a personnel migration, run `npm run verify:postgres` before switching
+traffic. It checks that personnel records exist and that non-null user
+`personnel_id` links resolve.
+
 ## 3. Process and health checks
 
 ```sh
