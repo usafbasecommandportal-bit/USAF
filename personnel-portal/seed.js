@@ -4,7 +4,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { query, closePool } from './lib/db.js';
 import { hashPassword } from './lib/password.js';
-import { resetPersonnel, putPersonnel } from './lib/riak.js';
+import { putPersonnel } from './lib/personnel.js';
 
 function person(id, name, rank, component, specialty, unit, base, phone, status, startDate, clearance, skills, bio) {
   return {
@@ -109,8 +109,7 @@ export async function seed({ reset = false } = {}) {
   await query(schema);
 
   if (reset) {
-    await query('TRUNCATE users, sessions, audit_log RESTART IDENTITY CASCADE');
-    await resetPersonnel();
+    await query('TRUNCATE users, sessions, audit_log, personnel RESTART IDENTITY CASCADE');
   }
 
   for (const entry of PEOPLE_WITH_HISTORY) await putPersonnel(entry);

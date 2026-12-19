@@ -2,7 +2,7 @@
 
 A login-protected personnel directory for fictional Air Force personnel. Officers can browse and search the roster; personnel can view their own record; administrators can manage accounts, create/edit/delete records, import CSVs in bulk, view reports, and review audit activity.
 
-Personnel records are stored in **Riak KV**. Accounts, session tokens, and the audit log are stored in **PostgreSQL**. The UI is server-rendered EJS with a small static CSS/JS bundle; there is no frontend build step.
+Personnel records, accounts, session tokens, and the audit log are stored in **PostgreSQL**. The UI is server-rendered EJS with a small static CSS/JS bundle; there is no frontend build step.
 
 > **Demo only.** Every person, rank, unit, base, email, and phone number in the seed data is fictional. This is not a real military record system and must not be used for actual personnel or sensitive data.
 
@@ -12,8 +12,8 @@ Personnel records are stored in **Riak KV**. Accounts, session tokens, and the a
 - CSRF protection on state-changing forms, same-origin login check, login rate limiting, and security headers via Helmet.
 - Server-side session revocation: password/role/active/personnel-link changes revoke a user's sessions, with an explicit admin revoke action and self-logout on password change.
 - Login throttling per IP and per IP+account, with 429 responses and structured audit/logging.
-- `/healthz` liveness and `/readyz` readiness checks that verify PostgreSQL and Riak.
-- Automated PostgreSQL/Riak backups, timestamped archives, and an automated restore drill that restores into throwaway storage, verifies counts, and smoke-tests the restored app.
+- `/healthz` liveness and `/readyz` readiness checks that verify PostgreSQL.
+- Automated PostgreSQL backups, timestamped archives, and an automated restore drill that restores into throwaway storage, verifies counts, and smoke-tests the restored app.
 - Structured JSON request/error logging with redaction, request IDs, and safe shutdown handling.
 - Role-based access:
   - **admin** — create/edit/delete personnel records, manage users, view audit log.
@@ -30,10 +30,8 @@ Personnel records are stored in **Riak KV**. Accounts, session tokens, and the a
 
 - Node.js 20+ (tested with Node 24).
 - PostgreSQL 14+ (the local demo uses PostgreSQL 18).
-- Riak KV 2.2+ reachable on `http://127.0.0.1:8098` by default.
+- Optional Riak KV only for a one-time migration from the legacy Riak layout; the running app does not use it.
 - Optional: `curl`/a browser for smoke testing.
-
-If Riak is not running, start it before `npm run setup`; the seed writes records to Riak.
 
 ## Quick start
 
@@ -46,17 +44,14 @@ npm start
 
 Open <http://localhost:3000>.
 
-`npm run setup` creates the `personnel` database if needed, applies `schema.sql`, seeds 30 fictional personnel records into Riak, and upserts the demo accounts. It is safe to re-run; use `npm run reset` for a clean reseed.
+`npm run setup` creates the `personnel` database if needed, applies `schema.sql`, seeds 30 fictional personnel records into PostgreSQL, and upserts the demo accounts. It is safe to re-run; use `npm run reset` for a clean reseed.
 
-Optional environment: copy `.env.example` to `.env` and adjust. The app loads `.env` through `dotenv`. Defaults work for a local PostgreSQL/Riak setup:
+Optional environment: copy `.env.example` to `.env` and adjust. The app loads `.env` through `dotenv`. Defaults work for a local PostgreSQL setup:
 
 ```ini
 NODE_ENV=development
 PORT=3000
 DATABASE_URL=postgresql://postgres@127.0.0.1:5432/personnel
-RIAK_URL=http://127.0.0.1:8098
-RIAK_BUCKET=personnel
-RIAK_META_BUCKET=personnel_meta
 COOKIE_SECURE=false
 TRUST_PROXY=false
 SHOW_DEMO_ACCOUNTS=true
@@ -67,9 +62,22 @@ BACKUP_DIR=./backups
 ```
 
 Set `COOKIE_SECURE=true` and `TRUST_PROXY=true` (behind a TLS proxy) in production. Keep
-`SHOW_DEMO_ACCOUNTS=false` there. For a different database/Riak, update
-`DATABASE_URL`/`RIAK_URL`. The app supports `DATABASE_URL_FILE` and
-`RIAK_URL_FILE` for secrets-manager injection.
+`SHOW_DEMO_ACCOUNTS=false` there. For a different database, update `DATABASE_URL`.
+The app supports `DATABASE_URL_FILE` for secrets-manager injection. Legacy Riak
+variables are only needed by `npm run migrate:personnel` when moving data out of
+the old Riak layout.
+
+### One-time migration from legacy Riak
+
+If existing personnel records are still in Riak:
+
+1. Start the legacy Riak instance and confirm `curl http://127.0.0.1:8098/ping` returns 200.
+2. Set the legacy Riak variables in the environment or `.env` for the migration only.
+3. Run `npm run migrate:personnel`. It applies the schema and upserts every Riak personnel record into PostgreSQL.
+4. Verify the count with `psql ... -c 'SELECT COUNT(*) FROM personnel;'` and check that existing user links still point to the same IDs.
+5. Start the app against PostgreSQL. The running app no longer reads Riak; legacy Riak variables can be removed after verification.
+
+The migration only moves personnel records. It does not create user accounts or change existing `users.personnel_id` links.
 
 ## Demo accounts
 
@@ -113,25 +121,20 @@ POST | `/admin/users/:id/revoke-sessions` | admin | Revoke all sessions for a us
 | GET | `/admin/reports` | admin | Directory totals and data-quality reports |
 | GET | `/admin/audit` | admin | Audit log |
 | GET | `/healthz` | public | Liveness check (process uptime) |
-GET | `/readyz` | public | Readiness check (PostgreSQL and Riak; 503 if either fails) |
+GET | `/readyz` | public | Readiness check (PostgreSQL; 503 if unavailable) |
 
 IDs are zero-padded four-digit strings (`0001`–`0030` in the seed). New records get the next numeric ID.
 
 ## Data model
 
-### Riak KV
-
-- Bucket `personnel`: one JSON record per person, keyed `0001`, `0002`, etc.
-- Bucket `personnel_meta`: key `index` containing the sorted list of record IDs.
-- Record fields: `id`, `name`, `rank`, `branch`, `component`, `specialty`, `unit`, `base`, `email`, `phone`, `status`, `startDate`, `clearance`, `bio`, `skills` (array), `assignments` (array of `{id, unit, role, startDate, endDate, current}`), `updatedAt`. Admins edit assignments in the personnel form using one line per assignment: `Unit | Role | Start Date | End Date` (blank end date means current).
-
-`lib/riak.js` handles reads/writes and keeps the index consistent. Missing keys are pruned from the index on listing.
-
 ### PostgreSQL
 
+- `personnel`: one row per person with `id`, name, rank, branch, component, specialty, unit, base, email, phone, status, `start_date`, clearance, bio, `skills` (text array), `assignments` (JSONB history), and `updated_at`. Admins edit assignments in the personnel form using one line per assignment: `Unit | Role | Start Date | End Date` (blank end date means current).
 - `users`: email, display name, role, optional linked `personnel_id`, scrypt password hash, active flag, timestamps. A partial unique index prevents two accounts from linking the same personnel record.
 - `sessions`: hashed session token, CSRF token, user, expiry, IP, user agent.
 - `audit_log`: actor, action, entity type/id, JSON details, IP, timestamp.
+
+Personnel IDs are zero-padded four-digit strings (`0001`–`0030` in the seed). New records get the next numeric ID. `lib/personnel.js` is the PostgreSQL read/write layer. `lib/riak.js` is a legacy reader used only by `npm run migrate:personnel`.
 
 Audit events include login success/failure, logout, personnel create/update/delete, user create/update, and bulk imports.
 
@@ -153,9 +156,9 @@ This build accepts pasted CSV rather than multipart file uploads.
 - Login attempts are limited per IP (20/15 minutes) and per IP+account (5 failures/15 minutes; successful logins are not counted). Excess attempts return 429.
 - Session revocation is immediate server-side: password, role, active-state, or personnel-link changes revoke the account's sessions, and the admin UI has a direct revoke action. A self password change clears the current session.
 - Sessions expire after eight hours and idle/sliding expiry is applied. The rate-limit store is in-memory, so it is per app instance and resets on restart; use a single instance or a shared store for multiple instances.
-- `/healthz` checks process liveness; `/readyz` checks PostgreSQL and Riak and returns 503 when either is unavailable.
-- `npm run backup` writes timestamped PostgreSQL/Riak archives; `npm run restore:drill` restores into a throwaway database/buckets, verifies counts, and smoke-tests the restored app. Backups are snapshots of two stores, not a cross-store transaction; take them during low write activity or accept a short consistency window.
-- This prototype uses local development credentials and demo seed data. Do not use `npm run setup`/`seed` in production with real personnel. Use a secrets manager or `_FILE` injection, TLS, a hardened PostgreSQL/Riak network, tested backups, and real authentication. Do not expose Riak or the raw database publicly.
+- `/healthz` checks process liveness; `/readyz` checks PostgreSQL and returns 503 when unavailable.
+- `npm run backup` writes a timestamped PostgreSQL dump and manifest; `npm run restore:drill` restores into a throwaway database, verifies counts, and smoke-tests the restored app. Backups are single-store snapshots; take them during low write activity or accept a short consistency window.
+- This prototype uses local development credentials and demo seed data. Do not use `npm run setup`/`seed` in production with real personnel. Use a secrets manager or `_FILE` injection, TLS, a hardened PostgreSQL network, tested backups, and real authentication. Do not expose the raw database publicly.
 
 ## Tests and smoke verification
 
@@ -179,8 +182,8 @@ The project was also exercised with a live server:
 - admin user update changed the password and the new password worked; restoring the original password also worked;
 - changing a user's password revoked that user's existing sessions, and an explicit revoke-sessions action did the same; a self password change ended the current session and redirected to `/login?password_changed=1`;
 - login throttling returned 401 for the first five failures and 429 for the sixth, while a different account could still sign in;
-- `/healthz` returned JSON OK and `/readyz` returned 503 with Riak down, then 200 after Riak recovered;
-- `npm run backup` produced timestamped PostgreSQL/Riak archives and manifests, and `npm run restore:drill` restored into a throwaway database/buckets, passed count/session verification, and smoke-tested login and `/dashboard` against the restored app.
+- `/healthz` returned JSON OK and `/readyz` returned 503 with PostgreSQL unavailable, then 200 after recovery;
+- `npm run backup` produced timestamped PostgreSQL dumps and manifests, and `npm run restore:drill` restored into a throwaway database, passed count/session verification, and smoke-tested login and `/dashboard` against the restored app.
 
 ## Project layout
 
@@ -191,20 +194,22 @@ personnel-portal/
   setup.js              creates DB, applies schema, runs seed
   schema.sql            PostgreSQL tables/indexes
   lib/
-    auth.js             sessions, CSRF, role/access helpers
-    backup.js           PostgreSQL/Riak archive creation and manifest
-    config.js           environment config, secrets via _FILE, limits
-    db.js               PostgreSQL pool/query helpers
-    health.js           readiness checks for PostgreSQL and Riak
-    import.js           CSV parsing and per-row validation
-    logger.js           JSON-lines logging with redaction
-    password.js         scrypt hash/verify
-    riak.js             Riak KV read/write/index logic
-    validate.js         input normalization/validation
+      auth.js             sessions, CSRF, role/access helpers
+      backup.js           PostgreSQL archive creation and manifest
+      config.js           environment config, secrets via _FILE, limits
+      db.js               PostgreSQL pool/query helpers
+      health.js           PostgreSQL readiness check
+      import.js           CSV parsing and per-row validation
+      logger.js           JSON-lines logging with redaction
+      password.js         scrypt hash/verify
+      personnel.js        PostgreSQL personnel read/write layer
+      riak.js             legacy Riak reader for one-time migration
+      validate.js         input normalization/validation
   scripts/
     backup.js           create timestamped archives and manifest
     restore.js          restore into an explicit target environment
-    restore-drill.js    restore into throwaway storage, verify counts, and smoke-test the app
+        restore-drill.js    restore into throwaway storage, verify counts, and smoke-test the app
+        migrate-personnel.js  one-time Riak to PostgreSQL personnel migration
   views/
     admin-import.ejs     bulk import preview/commit form
     admin-reports.ejs    reports dashboard
@@ -232,24 +237,22 @@ npm run backup
 # Create a backup and keep the newest 14
 node scripts/backup.js --keep 14
 
-# Restore into a throwaway database/buckets and verify counts
+# Restore into a throwaway PostgreSQL database and verify counts
 npm run restore:drill
 
 # Manual restore into an explicit target (maintenance window, --yes required)
-DATABASE_URL='postgresql://...' RIAK_BUCKET=... RIAK_META_BUCKET=... \
-  npm run restore -- --from /path/to/backup-directory --yes
+DATABASE_URL='postgresql://...' npm run restore -- --from /path/to/backup-directory --yes
 ```
 
-`npm run backup` writes a manifest with personnel/user/audit/session counts, a
-PostgreSQL custom-format dump, and one JSON file per Riak personnel record plus
-the index. `npm run restore:drill` creates `personnel_restore_drill` and
-`personnel_restore_drill`/`personnel_meta_restore_drill` buckets, restores,
-starts the app against the restored target, smoke-tests login and `/dashboard`,
-and cleans up. See `deploy/README.md` for reverse-proxy, TLS, secrets-injection,
-cron/logrotate, and production checklist details.
+`npm run backup` writes a manifest with personnel/user/audit/session counts and
+a single PostgreSQL custom-format dump. `npm run restore:drill` creates a
+throwaway PostgreSQL database, restores the backup into it, starts the app
+against the restored target, smoke-tests login and `/dashboard`, and cleans up.
+See `deploy/README.md` for reverse-proxy, TLS, secrets-injection, cron/logrotate,
+and production checklist details.
 
 Health endpoints: `/healthz` is liveness; `/readyz` returns 503 when PostgreSQL
-or Riak is unavailable. Login throttling is 20 attempts/15 minutes per IP and
+is unavailable. Login throttling is 20 attempts/15 minutes per IP and
 5 failures/15 minutes per IP+account. Admin actions revoke sessions immediately
 on password/role/active/personnel-link changes.
 
@@ -259,12 +262,12 @@ on password/role/active/personnel-link changes.
 npm run reset
 ```
 
-This truncates users, sessions, and audit history, clears the Riak personnel keys/index, and reseeds the demo data. It is destructive; run it only when you want a clean prototype.
+This truncates users, sessions, audit history, and personnel, then reseeds the
+demo data. It is destructive; run it only when you want a clean prototype.
 
 ## Troubleshooting
 
 - **EADDRINUSE**: another process is on port 3000; stop it or change `PORT`.
-- **Riak connection errors**: confirm Riak is running and `RIAK_URL` is correct (`curl http://127.0.0.1:8098/ping`).
 - **Database errors**: run `npm run setup`; confirm `DATABASE_URL` and that PostgreSQL is running.
 - **Login redirected back**: check `COOKIE_SECURE` (it must be false for plain HTTP local use) and that you are not in a production HTTPS context while testing over HTTP.
-- **Empty roster after seed**: check the Riak `personnel` bucket and `personnel_meta` index; rerun `npm run reset`.
+- **Empty roster after seed**: rerun `npm run reset`; if migrating from Riak, run `npm run migrate:personnel` and verify the PostgreSQL count.

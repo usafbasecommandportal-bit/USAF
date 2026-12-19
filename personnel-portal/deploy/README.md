@@ -15,9 +15,9 @@ directly exposed. The proxy must forward `X-Forwarded-For` and
 - `nginx.conf.example` — nginx example using a certificate from your ACME/issuer.
 
 Start Caddy/nginx before the app, and let the proxy health-check `/healthz`.
-Keep PostgreSQL and Riak on a private network or localhost; do not publish
-either port publicly. Validate the config before use (`caddy validate --config
-Caddyfile`, `nginx -t`) and replace every example hostname/certificate path.
+Keep PostgreSQL on a private network or localhost; do not publish it publicly.
+Validate the config before use (`caddy validate --config Caddyfile`,
+`nginx -t`) and replace every example hostname/certificate path.
 
 ## 2. Environment and secrets
 
@@ -27,7 +27,6 @@ Production settings:
 NODE_ENV=production
 PORT=3000
 DATABASE_URL_FILE=/run/secrets/database_url
-RIAK_URL_FILE=/run/secrets/riak_url
 COOKIE_SECURE=true
 TRUST_PROXY=true
 SHOW_DEMO_ACCOUNTS=false
@@ -53,10 +52,10 @@ npm ci
 npm start
 ```
 
-`/healthz` is a process liveness check. `/readyz` returns 200 only when both
-PostgreSQL and Riak answer; it returns 503 when either is unavailable. Use
-`/readyz` for load-balancer/readiness probes and restart on repeated failures
-according to your orchestrator.
+`/healthz` is a process liveness check. `/readyz` returns 200 only when
+PostgreSQL answers; it returns 503 when PostgreSQL is unavailable. Use `/readyz`
+for load-balancer/readiness probes and restart on repeated failures according
+to your orchestrator.
 
 Run the app as a dedicated user with no shell if possible. Bind to `127.0.0.1`
 or a private interface; expose only the proxy. Log rotation belongs in the
@@ -66,15 +65,13 @@ with request IDs and redacts password/token/authorization fields.
 ## 4. Backups and restore drills
 
 `npm run backup` writes a timestamped directory containing a PostgreSQL
-custom-format dump, a JSON copy of every Riak personnel record, an index, and
-a manifest. Backups are created with directory `0700`/file `0600`
-permissions on POSIX; on Windows the tool removes inheritance and grants the
-service account, SYSTEM, and Administrators only. Keep backups off the web
-root and encrypt them before copying them offsite. `npm run restore:drill`
-creates a throwaway PostgreSQL database and Riak buckets, restores the latest
-source backup into them, verifies personnel/user/audit/session counts, starts
-the app against the restored target, smoke-tests login and `/dashboard`, and
-cleans up.
+custom-format dump and a manifest with personnel/user/audit/session counts.
+Backups are created with directory `0700`/file `0600` permissions on POSIX; on
+Windows the tool removes inheritance and grants the service account, SYSTEM, and
+Administrators only. Keep backups off the web root and encrypt them before
+copying them offsite. `npm run restore:drill` creates a throwaway PostgreSQL
+database, restores the source backup into it, verifies counts, starts the app
+against the restored target, smoke-tests login and `/dashboard`, and cleans up.
 
 Recommended cadence: at least every 30 minutes for data changes, plus an
 offsite copy and a periodic full DR test. The cron example keeps 14 local
@@ -87,17 +84,13 @@ node scripts/backup.js --keep 14
 Restore procedure (maintenance window, explicit target environment):
 
 ```sh
-DATABASE_URL='postgresql://...' RIAK_BUCKET=... RIAK_META_BUCKET=... \
-  node scripts/restore.js --from /path/to/backup-directory --yes
+DATABASE_URL='postgresql://...' node scripts/restore.js --from /path/to/backup-directory --yes
 ```
 
-The restore command replaces the target Riak bucket contents and restores the
-PostgreSQL dump into the target database. It refuses to run without `--yes`.
-Always restore into a non-production target first, and verify counts and
-application behavior before switching traffic. Backups are snapshots of the
-two stores; there is no cross-store transaction, so take them during low write
-activity or accept that a very short window can differ between Riak and
-PostgreSQL.
+The restore command restores the PostgreSQL dump into the target database and
+refuses to run without `--yes`. Always restore into a non-production target
+first, and verify counts and application behavior before switching traffic.
+Backups are single-store snapshots; there is no cross-store consistency window.
 
 Monitor backup success and freshness. A backup that has not run recently is
 not operational readiness. Test a restore on a schedule, not only when an
@@ -125,7 +118,7 @@ incident occurs.
 - [ ] HTTPS terminated at the proxy; `COOKIE_SECURE=true`, `TRUST_PROXY=true`.
 - [ ] Demo accounts hidden; only provisioned accounts can sign in.
 - [ ] Secrets injected by the platform/secret manager; no secrets in git or logs.
-- [ ] PostgreSQL/Riak not publicly reachable; least-privilege credentials.
+- [ ] PostgreSQL not publicly reachable; least-privilege credentials.
 - [ ] `/healthz` and `/readyz` monitored; backup freshness monitored.
 - [ ] Restore drill passed and the procedure documented for the on-call team.
 - [ ] JSON logs collected and retained; log rotation configured.

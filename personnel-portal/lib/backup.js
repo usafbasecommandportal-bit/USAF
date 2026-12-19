@@ -4,7 +4,6 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { query } from './db.js';
 import config from './config.js';
-import { listPersonnel } from './riak.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -34,26 +33,6 @@ async function writePrivate(file, contents) {
   await secureAcl(file, false);
 }
 
-export async function backupPersonnel(directory) {
-  const people = await listPersonnel();
-  const personnelDir = path.join(directory, 'riak', 'personnel');
-  await ensureDir(personnelDir);
-
-  for (const person of people) {
-    await writePrivate(
-      path.join(personnelDir, `${person.id}.json`),
-      `${JSON.stringify(person, null, 2)}\n`
-    );
-  }
-
-  await writePrivate(
-    path.join(directory, 'riak', 'index.json'),
-    `${JSON.stringify({ version: 1, ids: people.map((person) => person.id) }, null, 2)}\n`
-  );
-
-  return people.length;
-}
-
 export async function backupDatabase(directory) {
   const dumpPath = path.join(directory, 'database.dump');
   await execFileAsync(
@@ -68,28 +47,27 @@ export async function backupDatabase(directory) {
 export async function createBackup(directory) {
   await ensureDir(directory);
 
-  const [userCount, auditCount, sessionCount] = await Promise.all([
-      query('SELECT COUNT(*)::int AS total FROM users'),
-      query('SELECT COUNT(*)::int AS total FROM audit_log'),
-      query('SELECT COUNT(*)::int AS total FROM sessions')
-    ]);
+  const [userCount, auditCount, sessionCount, personnelCount] = await Promise.all([
+    query('SELECT COUNT(*)::int AS total FROM users'),
+    query('SELECT COUNT(*)::int AS total FROM audit_log'),
+    query('SELECT COUNT(*)::int AS total FROM sessions'),
+    query('SELECT COUNT(*)::int AS total FROM personnel')
+  ]);
 
-    const personnelCount = await backupPersonnel(directory);
-    await backupDatabase(directory);
+  await backupDatabase(directory);
 
-    const manifest = {
-      version: 1,
-      createdAt: new Date().toISOString(),
-      personnelCount,
-      userCount: userCount.rows[0].total,
-      auditCount: auditCount.rows[0].total,
-      sessionCount: sessionCount.rows[0].total,
-      files: {
-        database: 'database.dump',
-        personnelDir: 'riak/personnel',
-        index: 'riak/index.json'
-      }
-    };
+  const manifest = {
+    version: 1,
+    createdAt: new Date().toISOString(),
+    storage: 'postgres',
+    personnelCount: personnelCount.rows[0].total,
+    userCount: userCount.rows[0].total,
+    auditCount: auditCount.rows[0].total,
+    sessionCount: sessionCount.rows[0].total,
+    files: {
+      database: 'database.dump'
+    }
+  };
 
   await writePrivate(path.join(directory, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   return manifest;
@@ -97,16 +75,20 @@ export async function createBackup(directory) {
 
 export async function readBackup(directory) {
   const manifest = JSON.parse(await fs.readFile(path.join(directory, 'manifest.json'), 'utf8'));
-  const personnelDir = path.join(directory, 'riak', 'personnel');
-  const files = (await fs.readdir(personnelDir)).filter((file) => file.endsWith('.json')).sort();
-  const people = [];
+  const personnelDir = manifest.files?.personnelDir;
+  let people = [];
 
-  for (const file of files) {
-    people.push(JSON.parse(await fs.readFile(path.join(personnelDir, file), 'utf8')));
-  }
-
-  if (people.length !== manifest.personnelCount) {
-    throw new Error(`Backup count mismatch: found ${people.length} personnel records, manifest says ${manifest.personnelCount}.`);
+  if (personnelDir) {
+    const files = (await fs.readdir(path.join(directory, personnelDir)))
+      .filter((file) => file.endsWith('.json'))
+      .sort();
+    people = [];
+    for (const file of files) {
+      people.push(JSON.parse(await fs.readFile(path.join(directory, personnelDir, file), 'utf8')));
+    }
+    if (people.length !== manifest.personnelCount) {
+      throw new Error(`Backup count mismatch: found ${people.length} personnel records, manifest says ${manifest.personnelCount}.`);
+    }
   }
 
   return { manifest, people };

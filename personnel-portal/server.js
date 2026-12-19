@@ -30,7 +30,7 @@ import {
   createPersonnel,
   putPersonnel,
   deletePersonnel
-} from './lib/riak.js';
+} from './lib/personnel.js';
 import { personFromBody, userFromBody, COMPONENTS, STATUSES, ROLES } from './lib/validate.js';
 import { parsePersonnelCsv } from './lib/import.js';
 

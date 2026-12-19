@@ -1,5 +1,4 @@
--- Personnel portal: authentication, sessions and audit live in PostgreSQL.
--- Personnel records themselves are stored in Riak KV (see lib/riak.js).
+-- Personnel portal: authentication, sessions, audit, and personnel records live in PostgreSQL.
 
 CREATE TABLE IF NOT EXISTS users (
   id BIGSERIAL PRIMARY KEY,
@@ -40,7 +39,30 @@ CREATE INDEX IF NOT EXISTS audit_actor_id_idx ON audit_log (actor_id);
 CREATE INDEX IF NOT EXISTS audit_created_at_idx ON audit_log (created_at DESC);
 CREATE INDEX IF NOT EXISTS audit_entity_idx ON audit_log (entity_type, entity_id);
 
--- A personnel account is linked to exactly one Riak record.
+CREATE TABLE IF NOT EXISTS personnel (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  rank TEXT NOT NULL,
+  branch TEXT NOT NULL DEFAULT 'U.S. Air Force',
+  component TEXT NOT NULL,
+  specialty TEXT NOT NULL,
+  unit TEXT NOT NULL,
+  base TEXT NOT NULL,
+  email TEXT NOT NULL UNIQUE,
+  phone TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL,
+  start_date DATE NOT NULL,
+  clearance TEXT NOT NULL DEFAULT '',
+  bio TEXT NOT NULL DEFAULT '',
+  skills TEXT[] NOT NULL DEFAULT '{}',
+  assignments JSONB NOT NULL DEFAULT '[]'::jsonb,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS personnel_status_idx ON personnel (status);
+CREATE INDEX IF NOT EXISTS personnel_component_idx ON personnel (component);
+
+-- A personnel account is linked to exactly one PostgreSQL record.
 CREATE UNIQUE INDEX IF NOT EXISTS users_personnel_id_idx
   ON users (personnel_id)
   WHERE personnel_id IS NOT NULL;
