@@ -74,7 +74,7 @@ If existing personnel records are still in Riak:
 1. Start the legacy Riak instance and confirm `curl http://127.0.0.1:8098/ping` returns 200.
 2. Set the legacy Riak variables in the environment or `.env` for the migration only.
 3. Run `npm run migrate:personnel`. It applies the schema and upserts every Riak personnel record into PostgreSQL.
-4. Verify the count with `psql ... -c 'SELECT COUNT(*) FROM personnel;'` and check that existing user links still point to the same IDs.
+4. Run `npm run verify:postgres`. It checks the personnel count and that every non-null user `personnel_id` link resolves to a personnel row.
 5. Start the app against PostgreSQL. The running app no longer reads Riak; legacy Riak variables can be removed after verification.
 
 The migration only moves personnel records. It does not create user accounts or change existing `users.personnel_id` links.
@@ -210,6 +210,7 @@ personnel-portal/
     restore.js          restore into an explicit target environment
         restore-drill.js    restore into throwaway storage, verify counts, and smoke-test the app
         migrate-personnel.js  one-time Riak to PostgreSQL personnel migration
+        verify-postgres.js    verify personnel counts and user links
   views/
     admin-import.ejs     bulk import preview/commit form
     admin-reports.ejs    reports dashboard
