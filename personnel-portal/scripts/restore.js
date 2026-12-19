@@ -30,10 +30,11 @@ try {
 
   await replacePersonnel(people);
 
-  const [users, audit] = await Promise.all([
-    query('SELECT COUNT(*)::int AS total FROM users'),
-    query('SELECT COUNT(*)::int AS total FROM audit_log')
-  ]);
+  const [users, audit, sessions] = await Promise.all([
+      query('SELECT COUNT(*)::int AS total FROM users'),
+      query('SELECT COUNT(*)::int AS total FROM audit_log'),
+      query('SELECT COUNT(*)::int AS total FROM sessions')
+    ]);
 
   const restoredPersonnel = await listPersonnel();
 
@@ -41,18 +42,22 @@ try {
     throw new Error(`User count mismatch: restored ${users.rows[0].total}, backup says ${manifest.userCount}.`);
   }
   if (audit.rows[0].total !== manifest.auditCount) {
-    throw new Error(`Audit count mismatch: restored ${audit.rows[0].total}, backup says ${manifest.auditCount}.`);
-  }
+      throw new Error(`Audit count mismatch: restored ${audit.rows[0].total}, backup says ${manifest.auditCount}.`);
+    }
+    if (manifest.sessionCount !== undefined && sessions.rows[0].total !== manifest.sessionCount) {
+      throw new Error(`Session count mismatch: restored ${sessions.rows[0].total}, backup says ${manifest.sessionCount}.`);
+    }
   if (restoredPersonnel.length !== manifest.personnelCount) {
     throw new Error(`Personnel count mismatch: restored ${restoredPersonnel.length}, backup says ${manifest.personnelCount}.`);
   }
 
   console.log(JSON.stringify({
-    ok: true,
-    personnel: restoredPersonnel.length,
-    users: users.rows[0].total,
-    audit: audit.rows[0].total
-  }, null, 2));
+      ok: true,
+      personnel: restoredPersonnel.length,
+      users: users.rows[0].total,
+      audit: audit.rows[0].total,
+      sessions: sessions.rows[0].total
+    }, null, 2));
 } catch (error) {
   console.error(`Restore failed: ${error.message}`);
   process.exitCode = 1;

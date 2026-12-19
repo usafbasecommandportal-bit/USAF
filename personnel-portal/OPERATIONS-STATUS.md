@@ -1,0 +1,99 @@
+# Personnel Portal — Operational Status
+
+Last updated: 2026-12-18  
+Repo: `usafbasecommandportal-bit/USAF`  
+Status: local prototype with operational hardening implemented and verified; not yet production-deployed.
+
+## Current state
+
+- `main` is at `1f0ac67` — `feat: add personnel portal with operational hardening (#1)`.
+- PR #1 was merged and the feature branch was deleted.
+- Local app: `http://localhost:3000`
+- `/healthz` and `/readyz` return 200 when PostgreSQL and Riak are available.
+- Data: 30 fictional personnel records, 6 accounts, 0 sessions, 0 audit rows.
+- All personnel data is fictional demo data. No real personnel data is used.
+- The app requires PostgreSQL and Riak. Riak was restarted and readiness was rechecked at 200.
+
+## Implemented
+
+- Express/EJS server-rendered app; no frontend build step.
+- Personnel records in Riak KV; accounts, sessions, and audit log in PostgreSQL.
+- Role-based access: admin, officer, and personnel (own record only).
+- Email/password login with scrypt hashing, server-side sessions, CSRF protection, and same-origin login checks.
+- Session revocation on password, role, active-state, or personnel-link changes; explicit admin revoke action; self password change clears the current session.
+- Login throttling: 20 attempts/15 minutes per IP and 5 failures/15 minutes per IP+account; successful logins excluded; 429 responses.
+- `/healthz` liveness and `/readyz` PostgreSQL/Riak readiness with 503 on dependency failure.
+- Structured JSON logs with request IDs, redaction of password/token/authorization fields, and safe shutdown handling.
+- Admin CSV import with dry-run/commit validation, duplicate detection, and audit events.
+- Admin reports with component/status/branch/unit breakdowns, top units, active count, and data-quality checks.
+- Timestamped PostgreSQL/Riak backups with manifests, retention, restricted permissions, and a restore drill into throwaway storage.
+- Deployment examples for Caddy/nginx, backup cron, and logrotate.
+- GitHub Actions workflow running `npm ci` and `npm test` for personnel-portal changes.
+
+## Verification evidence
+
+- `npm test`: 14/14 passing.
+- `npm audit`: 0 vulnerabilities.
+- Backup/restore drill passed with 30 personnel, 6 users, 0 audit rows, and 0 sessions; restored-app login and `/dashboard` smoke passed.
+- Changing a user's password or deactivating an account revoked existing sessions; the old cookie redirected to `/login`, and new credentials worked.
+- A display-only edit did not revoke the session.
+- Login throttling returned five 401 responses followed by 429 for one account; a different account could still sign in.
+- `/readyz` returned 503 with Riak down and 200 after Riak recovered.
+- GitHub Actions test job passed before merge.
+- Final local database counts: 6 users, 0 sessions, 0 audit rows.
+
+## Not verified / production gaps
+
+- No real TLS reverse proxy or external secrets manager has been deployed. Caddy/nginx examples and `_FILE` secret support are included, but the HTTPS path was not exercised end to end.
+- Backups are local. Offsite/encrypted copies, backup-freshness monitoring/alerting, and a scheduled restore drill are not implemented.
+- The restore drill verifies personnel/user/audit/session counts and performs an app-level login and `/dashboard` smoke against the restored target.
+- Rate limiting is in-memory per app instance. Use a single instance or replace it with a shared store for multiple instances.
+- Real account provisioning, password reset, MFA, and account lifecycle are not implemented. The seed remains fictional demo data; do not run `npm run setup`/`seed` in production with real data.
+- The Caddy/nginx configs have not been validated with those binaries because they are not installed here.
+
+## Next priorities
+
+1. Deploy behind a real TLS proxy with `NODE_ENV=production`, `TRUST_PROXY=true`, `COOKIE_SECURE=true`, and `SHOW_DEMO_ACCOUNTS=false`; inject secrets via the platform or `_FILE` variables.
+2. Add encrypted offsite backups, retention/freshness monitoring, alerts, and a scheduled restore drill.
+3. Decide single-instance operation or implement a shared rate-limit store.
+4. Add audited provisioning/password reset and consider MFA for real personnel data.
+5. Add automated end-to-end smoke tests for revocation, throttling, readiness, and restore.
+
+## Run locally
+
+```bash
+cd personnel-portal
+npm ci
+npm run setup    # local demo only: creates schema and fictional seed data
+npm start
+```
+
+Open `http://localhost:3000`.
+
+Tests:
+
+```bash
+npm test
+```
+
+Backups and restore drill:
+
+```bash
+npm run backup
+npm run restore:drill
+```
+
+Manual restore requires an explicit target environment and `--yes`:
+
+```bash
+DATABASE_URL='...' RIAK_BUCKET=... RIAK_META_BUCKET=... \
+  npm run restore -- --from /path/to/backup-directory --yes
+```
+
+Use `.env.example` as the template. The local `.env` is ignored by git and is not committed. Demo accounts are local-only; the login page no longer displays passwords.
+
+## Repository state
+
+- Main is clean and in sync with `origin/main`.
+- The personnel portal and CI workflow are on `main`.
+- `.env`, `node_modules/`, `backups/`, and `_test/` are excluded from git.
