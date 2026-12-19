@@ -20,7 +20,7 @@ Status: local prototype with operational hardening implemented and verified; not
 - Role-based access: admin, officer, and personnel (own record only).
 - Email/password login with scrypt hashing, server-side sessions, CSRF protection, and same-origin login checks.
 - Session revocation on password, role, active-state, or personnel-link changes; explicit admin revoke action; self password change clears the current session.
-- Login throttling: 20 attempts/15 minutes per IP and 5 failures/15 minutes per IP+account; successful logins excluded; 429 responses.
+- Login throttling: 20 attempts/15 minutes per IP and 5 failures/15 minutes per IP+account, backed by PostgreSQL `rate_limits` so state is shared across app instances; successful logins excluded; 429 responses.
 - `/healthz` liveness and `/readyz` PostgreSQL readiness with 503 on dependency failure.
 - Structured JSON logs with request IDs, redaction of password/token/authorization fields, and safe shutdown handling.
 - Admin CSV import with dry-run/commit validation, duplicate detection, and audit events.
@@ -32,12 +32,12 @@ Status: local prototype with operational hardening implemented and verified; not
 
 ## Verification evidence
 
-- `npm test`: 14/14 passing (PostgreSQL CRUD smoke is a separate seeded-DB script and is skipped locally without `PERSONNEL_DB_TEST=1`).
+- `npm test`: 14/14 passing without a seeded DB; with `PERSONNEL_DB_TEST=1`, 17/17 passing (PostgreSQL CRUD, rate-limit store, and login throttle tests included).
 - `npm audit`: 0 vulnerabilities.
 - Backup/restore drill passed with 30 personnel, 6 users, 0 audit rows, and 0 sessions; restored-app login and `/dashboard` smoke passed.
 - Changing a user's password or deactivating an account revoked existing sessions; the old cookie redirected to `/login`, and new credentials worked.
 - A display-only edit did not revoke the session.
-- Login throttling returned five 401 responses followed by 429 for one account; a different account could still sign in.
+- Login throttling returned five 401 responses followed by 429 for one account; a different account could still sign in. The PostgreSQL-backed limiter, window reset, decrement/cleanup, and multi-account behavior are covered by `npm run test:rate-limit` and `npm run test:login-throttle`.
 - `/readyz` returned 503 with PostgreSQL unavailable and 200 after recovery.
 - PostgreSQL verification: 30 personnel, 6 users, 0 audit rows, 0 sessions, 0 orphan user links; restore drill runs the same verifier on the restored target.
 - GitHub Actions test and restore-drill jobs passed before merge; the restore job also passes `npm run test:personnel-db` after seeding.
@@ -50,7 +50,7 @@ Status: local prototype with operational hardening implemented and verified; not
 - No real TLS reverse proxy or external secrets manager has been deployed. Caddy/nginx examples and `_FILE` secret support are included, but the HTTPS path was not exercised end to end.
 - Backups are local. Offsite/encrypted copies and backup-freshness monitoring/alerting are not implemented. CI runs a fresh-seed restore drill weekly and on manual dispatch, but it does not exercise production backup artifacts or a scheduled production restore.
 - The restore drill verifies personnel/user/audit/session counts and performs an app-level login and `/dashboard` smoke against the restored target.
-- Rate limiting is in-memory per app instance. Use a single instance or replace it with a shared store for multiple instances.
+- Login counters are PostgreSQL-backed and shared across app instances; expired rows are cleaned periodically. Verify cleanup/query performance and alerting at production volume.
 - Real account provisioning, password reset, MFA, and account lifecycle are not implemented. The seed remains fictional demo data; do not run `npm run setup`/`seed` in production with real data.
 - The Caddy/nginx configs have not been validated with those binaries because they are not installed here.
 
@@ -58,9 +58,9 @@ Status: local prototype with operational hardening implemented and verified; not
 
 1. Deploy behind a real TLS proxy with `NODE_ENV=production`, `TRUST_PROXY=true`, `COOKIE_SECURE=true`, and `SHOW_DEMO_ACCOUNTS=false`; inject secrets via the platform or `_FILE` variables.
 2. Add encrypted offsite backups, retention/freshness monitoring, alerts, and a scheduled restore drill.
-3. Decide single-instance operation or implement a shared rate-limit store.
+3. Review rate-limit table growth/cleanup at production volume and add alerting if needed.
 4. Add audited provisioning/password reset and consider MFA for real personnel data.
-5. Add automated end-to-end smoke tests for revocation, throttling, readiness, and restore.
+5. Add broader end-to-end smoke tests for revocation/readiness and production-like restores; throttle coverage is in place.
 6. Run the production cutover: back up, migrate if needed, run `npm run verify:postgres`, switch traffic, and only after a rollback window decommission Riak.
 
 ## Run locally
@@ -84,6 +84,13 @@ The PostgreSQL CRUD smoke test needs a seeded database; CI sets `PERSONNEL_DB_TE
 
 ```bash
 PERSONNEL_DB_TEST=1 npm run test:personnel-db
+```
+
+The shared rate-limit and login throttle tests use the same seeded database:
+
+```bash
+PERSONNEL_DB_TEST=1 npm run test:rate-limit
+PERSONNEL_DB_TEST=1 npm run test:login-throttle
 ```
 
 The production deploy gate checks configuration, counts, and orphan links. Run it with demo accounts disabled:

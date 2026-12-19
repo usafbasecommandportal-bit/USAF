@@ -56,7 +56,8 @@ SHOW_DEMO_ACCOUNTS=false NODE_ENV=production npm run preflight:production
 ```
 
 It validates the production configuration, personnel/user/session/audit counts,
-and orphan user links, and exits nonzero if any check fails.
+and orphan user links, and exits nonzero if any check fails. Ensure `schema.sql`
+has been applied (including the `rate_limits` table) before starting.
 
 ## 3. Process and health checks
 
@@ -120,9 +121,7 @@ incident occurs.
 - Login throttling is per IP (20 attempts / 15 minutes) and per IP+account
   (5 failures / 15 minutes; successful logins are not counted). Excess
   attempts return 429 and are logged as `login_rate_limited`.
-- The rate-limit store is in-memory. Run a single app instance, or replace it
-  with a shared store if you run multiple instances; otherwise limits are per
-  instance and reset on restart.
+- The rate-limit store is PostgreSQL-backed (`rate_limits`), so counters are shared across app instances and survive restarts; expired rows are cleaned periodically.
 - Sessions are cookies with `HttpOnly`, `SameSite=Lax`, and `Secure` in HTTPS
   deployments. Revocation deletes server-side sessions immediately.
 

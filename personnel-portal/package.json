@@ -14,6 +14,8 @@
     "verify:postgres": "node scripts/verify-postgres.js",
     "test": "node --test test/*.test.js",
     "test:personnel-db": "node --test test/personnel-db.test.js",
+    "test:rate-limit": "node --test test/rate-limit-store.test.js",
+    "test:login-throttle": "node --test test/login-throttle.test.js",
     "backup": "node scripts/backup.js --keep 14",
     "restore": "node scripts/restore.js",
     "restore:drill": "node scripts/restore-drill.js",
