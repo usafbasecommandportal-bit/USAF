@@ -2,7 +2,8 @@
 
 This directory contains starting points for running the personnel portal behind
 a TLS reverse proxy and for scheduled backups. Replace the example host,
-certificate paths, and service account with your own values.
+certificate paths, and service account with your own values. For the
+pre-cutover/check/rollback sequence, see [production-cutover.md](production-cutover.md).
 
 ## 1. Reverse proxy and TLS
 
