@@ -27,6 +27,7 @@ Status: local prototype with operational hardening implemented and verified; not
 - Admin reports with component/status/branch/unit breakdowns, top units, active count, and data-quality checks.
 - Timestamped PostgreSQL backups with manifests, retention, restricted permissions, and a restore drill into throwaway storage.
 - Deployment examples for Caddy/nginx, backup cron, and logrotate.
+- Production-config preflight gate checking env, cookie/proxy settings, session window, counts, and orphan user links.
 - GitHub Actions workflow running `npm ci`, `npm test`, and a PostgreSQL 18 restore-drill job (seeding, CRUD smoke, restore, verifier, app smoke) on changes, weekly schedule, and manual dispatch.
 
 ## Verification evidence
@@ -41,6 +42,7 @@ Status: local prototype with operational hardening implemented and verified; not
 - PostgreSQL verification: 30 personnel, 6 users, 0 audit rows, 0 sessions, 0 orphan user links; restore drill runs the same verifier on the restored target.
 - GitHub Actions test and restore-drill jobs passed before merge; the restore job also passes `npm run test:personnel-db` after seeding.
 - `npm run test:personnel-db` passed locally against the seeded PostgreSQL database (create/read/update/list/delete, cleanup verified).
+- Production-config preflight passes against the seeded database with `NODE_ENV=production` (30 personnel, 6 users, 0 sessions, 0 audit rows, 0 orphan links).
 - Final local database counts: 6 users, 0 sessions, 0 audit rows, 30 personnel.
 
 ## Not verified / production gaps
@@ -82,6 +84,12 @@ The PostgreSQL CRUD smoke test needs a seeded database; CI sets `PERSONNEL_DB_TE
 
 ```bash
 PERSONNEL_DB_TEST=1 npm run test:personnel-db
+```
+
+The production deploy gate checks configuration, counts, and orphan links. Run it with demo accounts disabled:
+
+```bash
+SHOW_DEMO_ACCOUNTS=false NODE_ENV=production npm run preflight:production
 ```
 
 Backups and restore drill:

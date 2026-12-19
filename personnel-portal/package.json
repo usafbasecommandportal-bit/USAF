@@ -16,7 +16,8 @@
     "test:personnel-db": "node --test test/personnel-db.test.js",
     "backup": "node scripts/backup.js --keep 14",
     "restore": "node scripts/restore.js",
-    "restore:drill": "node scripts/restore-drill.js"
+    "restore:drill": "node scripts/restore-drill.js",
+    "preflight:production": "node scripts/preflight-production.js"
   },
   "engines": {
     "node": ">=20"
