@@ -71,5 +71,6 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y postgresql-client
       - run: npm ci
       - run: npm run setup
+      - run: NODE_ENV=production npm run preflight:production
       - run: npm run test:personnel-db
       - run: npm run restore:drill
