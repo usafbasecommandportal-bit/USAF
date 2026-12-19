@@ -38,7 +38,7 @@ Status: local prototype with operational hardening implemented and verified; not
 - A display-only edit did not revoke the session.
 - Login throttling returned five 401 responses followed by 429 for one account; a different account could still sign in.
 - `/readyz` returned 503 with PostgreSQL unavailable and 200 after recovery.
-- PostgreSQL verification: 30 personnel, 6 users, 0 audit rows, 0 sessions, 0 orphan user links.
+- PostgreSQL verification: 30 personnel, 6 users, 0 audit rows, 0 sessions, 0 orphan user links; restore drill runs the same verifier on the restored target.
 - GitHub Actions test job passed before merge.
 - Final local database counts: 6 users, 0 sessions, 0 audit rows, 30 personnel.
 
