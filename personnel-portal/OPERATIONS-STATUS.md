@@ -27,7 +27,7 @@ Status: local prototype with operational hardening implemented and verified; not
 - Admin reports with component/status/branch/unit breakdowns, top units, active count, and data-quality checks.
 - Timestamped PostgreSQL backups with manifests, retention, restricted permissions, and a restore drill into throwaway storage.
 - Deployment examples for Caddy/nginx, backup cron, and logrotate.
-- GitHub Actions workflow running `npm ci`, `npm test`, and a PostgreSQL 18 restore-drill job (seeding, CRUD smoke, restore, verifier, app smoke).
+- GitHub Actions workflow running `npm ci`, `npm test`, and a PostgreSQL 18 restore-drill job (seeding, CRUD smoke, restore, verifier, app smoke) on changes, weekly schedule, and manual dispatch.
 
 ## Verification evidence
 
@@ -46,7 +46,7 @@ Status: local prototype with operational hardening implemented and verified; not
 ## Not verified / production gaps
 
 - No real TLS reverse proxy or external secrets manager has been deployed. Caddy/nginx examples and `_FILE` secret support are included, but the HTTPS path was not exercised end to end.
-- Backups are local. Offsite/encrypted copies, backup-freshness monitoring/alerting, and a scheduled restore drill are not implemented.
+- Backups are local. Offsite/encrypted copies and backup-freshness monitoring/alerting are not implemented. CI runs a fresh-seed restore drill weekly and on manual dispatch, but it does not exercise production backup artifacts or a scheduled production restore.
 - The restore drill verifies personnel/user/audit/session counts and performs an app-level login and `/dashboard` smoke against the restored target.
 - Rate limiting is in-memory per app instance. Use a single instance or replace it with a shared store for multiple instances.
 - Real account provisioning, password reset, MFA, and account lifecycle are not implemented. The seed remains fictional demo data; do not run `npm run setup`/`seed` in production with real data.
