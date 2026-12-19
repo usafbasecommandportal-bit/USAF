@@ -1,32 +1,31 @@
 # Personnel Portal — Operational Status
 
-Last updated: 2026-12-18  
+Last updated: 2026-12-19
 Repo: `usafbasecommandportal-bit/USAF`  
 Status: local prototype with operational hardening implemented and verified; not yet production-deployed.
 
 ## Current state
 
-- `main` is at `1f0ac67` — `feat: add personnel portal with operational hardening (#1)`.
-- PR #1 was merged and the feature branch was deleted.
+- `main` contains the operational hardening; personnel-data migration is on `feat/personnel-postgres`.
 - Local app: `http://localhost:3000`
-- `/healthz` and `/readyz` return 200 when PostgreSQL and Riak are available.
+- `/healthz` and `/readyz` return 200 when PostgreSQL is available.
 - Data: 30 fictional personnel records, 6 accounts, 0 sessions, 0 audit rows.
 - All personnel data is fictional demo data. No real personnel data is used.
-- The app requires PostgreSQL and Riak. Riak was restarted and readiness was rechecked at 200.
+- Personnel records, accounts, sessions, and audit are all in PostgreSQL. Legacy Riak is retained only for the one-time migration reader.
 
 ## Implemented
 
 - Express/EJS server-rendered app; no frontend build step.
-- Personnel records in Riak KV; accounts, sessions, and audit log in PostgreSQL.
+- Personnel records, accounts, sessions, and audit log in PostgreSQL.
 - Role-based access: admin, officer, and personnel (own record only).
 - Email/password login with scrypt hashing, server-side sessions, CSRF protection, and same-origin login checks.
 - Session revocation on password, role, active-state, or personnel-link changes; explicit admin revoke action; self password change clears the current session.
 - Login throttling: 20 attempts/15 minutes per IP and 5 failures/15 minutes per IP+account; successful logins excluded; 429 responses.
-- `/healthz` liveness and `/readyz` PostgreSQL/Riak readiness with 503 on dependency failure.
+- `/healthz` liveness and `/readyz` PostgreSQL readiness with 503 on dependency failure.
 - Structured JSON logs with request IDs, redaction of password/token/authorization fields, and safe shutdown handling.
 - Admin CSV import with dry-run/commit validation, duplicate detection, and audit events.
 - Admin reports with component/status/branch/unit breakdowns, top units, active count, and data-quality checks.
-- Timestamped PostgreSQL/Riak backups with manifests, retention, restricted permissions, and a restore drill into throwaway storage.
+- Timestamped PostgreSQL backups with manifests, retention, restricted permissions, and a restore drill into throwaway storage.
 - Deployment examples for Caddy/nginx, backup cron, and logrotate.
 - GitHub Actions workflow running `npm ci` and `npm test` for personnel-portal changes.
 
@@ -38,9 +37,9 @@ Status: local prototype with operational hardening implemented and verified; not
 - Changing a user's password or deactivating an account revoked existing sessions; the old cookie redirected to `/login`, and new credentials worked.
 - A display-only edit did not revoke the session.
 - Login throttling returned five 401 responses followed by 429 for one account; a different account could still sign in.
-- `/readyz` returned 503 with Riak down and 200 after Riak recovered.
+- `/readyz` returned 503 with PostgreSQL unavailable and 200 after recovery.
 - GitHub Actions test job passed before merge.
-- Final local database counts: 6 users, 0 sessions, 0 audit rows.
+- Final local database counts: 6 users, 0 sessions, 0 audit rows, 30 personnel.
 
 ## Not verified / production gaps
 
@@ -58,6 +57,7 @@ Status: local prototype with operational hardening implemented and verified; not
 3. Decide single-instance operation or implement a shared rate-limit store.
 4. Add audited provisioning/password reset and consider MFA for real personnel data.
 5. Add automated end-to-end smoke tests for revocation, throttling, readiness, and restore.
+6. Complete the production cutover: run `npm run migrate:personnel` against production, verify counts and user links, then decommission Riak and remove migration-only configuration once no rollback need remains.
 
 ## Run locally
 
@@ -86,8 +86,7 @@ npm run restore:drill
 Manual restore requires an explicit target environment and `--yes`:
 
 ```bash
-DATABASE_URL='...' RIAK_BUCKET=... RIAK_META_BUCKET=... \
-  npm run restore -- --from /path/to/backup-directory --yes
+DATABASE_URL='...' npm run restore -- --from /path/to/backup-directory --yes
 ```
 
 Use `.env.example` as the template. The local `.env` is ignored by git and is not committed. Demo accounts are local-only; the login page no longer displays passwords.

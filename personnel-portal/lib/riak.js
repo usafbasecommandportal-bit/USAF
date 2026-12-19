@@ -1,3 +1,5 @@
+// Legacy Riak reader used only by scripts/migrate-personnel.js.
+// The running app and backups do not use Riak; personnel data is in PostgreSQL.
 import config from './config.js';
 
 const RIAK_URL = config.riakUrl;

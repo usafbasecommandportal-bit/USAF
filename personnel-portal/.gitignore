@@ -1,7 +1,9 @@
 node_modules/
 _test/
 backups/
+.tmp/
 .env
+cookies.txt
 *.log
 *.dump
 .DS_Store

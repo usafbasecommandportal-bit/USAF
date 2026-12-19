@@ -18,6 +18,8 @@ function readSecret(name) {
 
 const databaseUrl = readSecret('DATABASE_URL')
   || (isProduction ? '' : 'postgresql://postgres@127.0.0.1:5432/personnel');
+// Legacy Riak settings are retained only for the one-time personnel migration.
+// The running application does not use Riak.
 const riakUrl = readSecret('RIAK_URL')
   || (isProduction ? '' : 'http://127.0.0.1:8098');
 
@@ -42,13 +44,8 @@ const config = {
   sessionHours: Number(process.env.SESSION_HOURS || 8)
 };
 
-if (isProduction) {
-  if (!config.databaseUrl) {
+if (isProduction && !config.databaseUrl) {
     throw new Error('DATABASE_URL (or DATABASE_URL_FILE) is required in production.');
   }
-  if (!config.riakUrl) {
-    throw new Error('RIAK_URL (or RIAK_URL_FILE) is required in production.');
-  }
-}
 
 export default config;
