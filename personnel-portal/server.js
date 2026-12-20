@@ -7,6 +7,7 @@ import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import config from './lib/config.js';
+import { PostgresRateLimitStore } from './lib/rate-limit-store.js';
 import { logError, logInfo, logWarn } from './lib/logger.js';
 import { getReadiness } from './lib/health.js';
 import { query, closePool } from './lib/db.js';
@@ -113,11 +114,17 @@ const rateLimitHandler = (req, res) => {
   });
 };
 
+const loginRateLimitStore = new PostgresRateLimitStore({
+  prefix: 'login:',
+  windowMs: 15 * 60 * 1000
+});
+
 const loginIpLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 20,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
+  store: loginRateLimitStore,
   handler: rateLimitHandler
 });
 
@@ -127,6 +134,7 @@ const loginAccountLimiter = rateLimit({
   skipSuccessfulRequests: true,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
+  store: loginRateLimitStore,
   keyGenerator: (req) => `${req.ip}:${String(req.body?.email || '').trim().toLowerCase()}`,
   handler: rateLimitHandler
 });

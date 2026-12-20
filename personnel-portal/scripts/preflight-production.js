@@ -21,21 +21,26 @@ async function main() {
     throw new Error('TRUST_PROXY must be enabled in production.');
   }
   if (!Number.isFinite(config.sessionHours) || config.sessionHours <= 0 || config.sessionHours > 24) {
-    throw new Error('SESSION_HOURS must be a number between 0 and 24.');
-  }
+      throw new Error('SESSION_HOURS must be a number between 0 and 24.');
+    }
 
-  const [personnel, users, sessions, audit, orphanLinks] = await Promise.all([
-    query('SELECT COUNT(*)::int AS total FROM personnel'),
-    query('SELECT COUNT(*)::int AS total FROM users'),
-    query('SELECT COUNT(*)::int AS total FROM sessions'),
-    query('SELECT COUNT(*)::int AS total FROM audit_log'),
-    query(
-      `SELECT COUNT(*)::int AS total
-       FROM users u
-       LEFT JOIN personnel p ON p.id = u.personnel_id
-       WHERE u.personnel_id IS NOT NULL AND p.id IS NULL`
-    )
-  ]);
+    const rateLimitTable = await query("SELECT to_regclass('public.rate_limits') AS table_name");
+    if (!rateLimitTable.rows[0].table_name) {
+      throw new Error('rate_limits table is missing; apply schema.sql before start.');
+    }
+
+    const [personnel, users, sessions, audit, orphanLinks] = await Promise.all([
+      query('SELECT COUNT(*)::int AS total FROM personnel'),
+      query('SELECT COUNT(*)::int AS total FROM users'),
+      query('SELECT COUNT(*)::int AS total FROM sessions'),
+      query('SELECT COUNT(*)::int AS total FROM audit_log'),
+      query(
+        `SELECT COUNT(*)::int AS total
+         FROM users u
+         LEFT JOIN personnel p ON p.id = u.personnel_id
+         WHERE u.personnel_id IS NOT NULL AND p.id IS NULL`
+      )
+    ]);
 
   if (personnel.rows[0].total === 0) {
     throw new Error('Personnel table is empty; run the migration or seed before cutover.');

@@ -11,7 +11,7 @@ Personnel records, accounts, session tokens, and the audit log are stored in **P
 - Email/password login with scrypt password hashing, server-side sessions, and rotating session expiry.
 - CSRF protection on state-changing forms, same-origin login check, login rate limiting, and security headers via Helmet.
 - Server-side session revocation: password/role/active/personnel-link changes revoke a user's sessions, with an explicit admin revoke action and self-logout on password change.
-- Login throttling per IP and per IP+account, with 429 responses and structured audit/logging.
+- Login throttling per IP and per IP+account, backed by PostgreSQL `rate_limits` for shared state across instances, with 429 responses and structured audit/logging.
 - `/healthz` liveness and `/readyz` readiness checks that verify PostgreSQL.
 - Automated PostgreSQL backups, timestamped archives, and an automated restore drill that restores into throwaway storage, verifies counts, and smoke-tests the restored app.
 - Structured JSON request/error logging with redaction, request IDs, and safe shutdown handling.
@@ -133,6 +133,7 @@ IDs are zero-padded four-digit strings (`0001`–`0030` in the seed). New record
 - `users`: email, display name, role, optional linked `personnel_id`, scrypt password hash, active flag, timestamps. A partial unique index prevents two accounts from linking the same personnel record.
 - `sessions`: hashed session token, CSRF token, user, expiry, IP, user agent.
 - `audit_log`: actor, action, entity type/id, JSON details, IP, timestamp.
+- `rate_limits`: per-key login attempt counters with window reset timestamps, used for shared throttling across app instances.
 
 Personnel IDs are zero-padded four-digit strings (`0001`–`0030` in the seed). New records get the next numeric ID. `lib/personnel.js` is the PostgreSQL read/write layer. `lib/riak.js` is a legacy reader used only by `npm run migrate:personnel`.
 
@@ -155,7 +156,7 @@ This build accepts pasted CSV rather than multipart file uploads.
 - Helmet sets CSP, anti-clickjacking, referrer policy, and other headers.
 - Login attempts are limited per IP (20/15 minutes) and per IP+account (5 failures/15 minutes; successful logins are not counted). Excess attempts return 429.
 - Session revocation is immediate server-side: password, role, active-state, or personnel-link changes revoke the account's sessions, and the admin UI has a direct revoke action. A self password change clears the current session.
-- Sessions expire after eight hours and idle/sliding expiry is applied. The rate-limit store is in-memory, so it is per app instance and resets on restart; use a single instance or a shared store for multiple instances.
+- Sessions expire after eight hours and idle/sliding expiry is applied. Login counters live in PostgreSQL `rate_limits`, so limits are shared across app instances and survive restarts; expired rows are cleaned up periodically.
 - `/healthz` checks process liveness; `/readyz` checks PostgreSQL and returns 503 when unavailable.
 - `npm run backup` writes a timestamped PostgreSQL dump and manifest; `npm run restore:drill` restores into a throwaway database, verifies counts and user links, and smoke-tests the restored app. Backups are single-store snapshots; take them during low write activity or accept a short consistency window.
 - This prototype uses local development credentials and demo seed data. Do not use `npm run setup`/`seed` in production with real personnel. Use a secrets manager or `_FILE` injection, TLS, a hardened PostgreSQL network, tested backups, and real authentication. Do not expose the raw database publicly.
@@ -181,7 +182,7 @@ The project was also exercised with a live server:
 - missing CSRF returned 403; validation returned 400;
 - admin user update changed the password and the new password worked; restoring the original password also worked;
 - changing a user's password revoked that user's existing sessions, and an explicit revoke-sessions action did the same; a self password change ended the current session and redirected to `/login?password_changed=1`;
-- login throttling returned 401 for the first five failures and 429 for the sixth, while a different account could still sign in;
+- login throttling returned 401 for the first five failures and 429 for the sixth, while a different account could still sign in; the PostgreSQL-backed limiter and its cleanup/reset behavior are covered by `npm run test:rate-limit` and `npm run test:login-throttle`;
 - `/healthz` returned JSON OK and `/readyz` returned 503 with PostgreSQL unavailable, then 200 after recovery;
 - `npm run backup` produced timestamped PostgreSQL dumps and manifests, and `npm run restore:drill` restored into a throwaway database, passed count/session/user-link verification, and smoke-tested login and `/dashboard` against the restored app.
 
@@ -202,15 +203,16 @@ personnel-portal/
       import.js           CSV parsing and per-row validation
       logger.js           JSON-lines logging with redaction
       password.js         scrypt hash/verify
-      personnel.js        PostgreSQL personnel read/write layer
-      riak.js             legacy Riak reader for one-time migration
-      validate.js         input normalization/validation
-  scripts/
-    backup.js           create timestamped archives and manifest
-    restore.js          restore into an explicit target environment
-        restore-drill.js    restore into throwaway storage, verify counts, and smoke-test the app
-        migrate-personnel.js  one-time Riak to PostgreSQL personnel migration
-        verify-postgres.js    verify personnel counts and user links
+            personnel.js        PostgreSQL personnel read/write layer
+            rate-limit-store.js PostgreSQL-backed shared login limiter
+            riak.js             legacy Riak reader for one-time migration
+            validate.js         input normalization/validation
+        scripts/
+          backup.js           create timestamped archives and manifest
+          restore.js          restore into an explicit target environment
+          restore-drill.js    restore into throwaway storage, verify counts, and smoke-test the app
+          migrate-personnel.js  one-time Riak to PostgreSQL personnel migration
+          verify-postgres.js    verify personnel counts and user links
   views/
     admin-import.ejs     bulk import preview/commit form
     admin-reports.ejs    reports dashboard
@@ -253,8 +255,9 @@ See `deploy/README.md` for reverse-proxy, TLS, secrets-injection, cron/logrotate
 and production checklist details.
 
 Health endpoints: `/healthz` is liveness; `/readyz` returns 503 when PostgreSQL
-is unavailable. Login throttling is 20 attempts/15 minutes per IP and
-5 failures/15 minutes per IP+account. Admin actions revoke sessions immediately
+is unavailable. Login throttling is PostgreSQL-backed (20 attempts/15 minutes
+per IP and 5 failures/15 minutes per IP+account), so counters are shared
+across app instances and survive restarts. Admin actions revoke sessions immediately
 on password/role/active/personnel-link changes.
 
 ## Reset / reseed
