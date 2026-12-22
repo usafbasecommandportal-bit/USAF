@@ -1,8 +1,12 @@
-# U.S. Air Force — Full Platform
+# USAFBC — Full Platform
 
-A static, responsive reconstruction of the U.S. Air Force **homepage and About Us** content, built from the public pages on [af.mil](https://www.af.mil/). The platform has eight pages: the homepage (with the video hero, five paths, careers, benefits, apply, heritage, mission and vision, senior leaders, Latest News, AF Week in Photos, and the mission statement), About Us, Mission &amp; Vision, History, Experience, Senior Leaders, News, and a full AF Week in Photos gallery.
+A static, responsive demonstration site for the **USAFBC (USAF Base Command portal)**. It reconstructs the U.S. Air Force **homepage and About Us** content from the public pages on [af.mil](https://www.af.mil/). The platform has eight pages: the homepage (with the video hero, five paths, careers, benefits, apply, heritage, mission and vision, senior leaders, Latest News, AF Week in Photos, and the mission statement), About Us, Mission &amp; Vision, History, Experience, Senior Leaders, News, and a full AF Week in Photos gallery.
 
 The front page carries the homepage's news and photo sections plus the heritage, mission and vision, senior leaders, and "Engage On" explainer; core values live on About Us. The dedicated pages repeat and expand those stories into a complete internal site: a news hub with 18 stories, a leadership page with three senior profiles and five leader-priorities stories, and a 26-photo gallery.
+
+## Brand
+
+USAFBC stands for **USAF Base Command portal**. The header logo pairs the supplied USAF seal mark with the USAFBC wordmark and a BASE COMMAND subtitle. It uses the same blue/gold palette and clean sans-serif treatment as the reference site at [airforce.com](https://www.airforce.com/). This is a demonstration reconstruction, not an official U.S. Air Force website.
 
 All navigation and in-content links are internal to this site; the template does not redirect visitors to af.mil or other external sites.
 
@@ -16,28 +20,26 @@ No framework or build step is required: the site is plain HTML, CSS, and JavaScr
 | `about.html` | About Us landing: core values, stats, heritage, mission/vision, senior leaders, and the mission statement |
 | `mission-vision.html` | Mission, vision, core values, and the five core functions |
 | `history.html` | Our heritage overview with an internal link back to the About Us heritage section |
-| `experience.html` | Ways to serve: active duty, Air Force Reserve, Air National Guard, and civilian service |
+| `experience.html` | Ways to serve: active duty, Air Force Reserve, Air National Guard, civilian service, and the Air Force Auxiliary |
 | `leaders.html` | Senior leadership profiles plus five Leader Priorities stories |
 | `news.html` | News hub with all 18 stories across Latest, Leader Priorities, MAJCOM, and More headlines |
 | `photos.html` | AF Week in Photos: Photo of the Week plus a 26-image gallery |
 
 ## Front-page video
 
-The hero itself is the video: a full-bleed background behind the **AIM HIGH** headline, the five-paths statement, and the mission paragraph. There is no play control and no separate band or side player. The video is marked `autoplay muted loop` and plays as soon as the page loads; the one source caption reads **Stream provided by DVIDS. The mission video plays automatically; sound is off by browser policy.** The stream is the DVIDS HLS feed and [hls.js](https://github.com/video-dev/hls.js/) (`assets/js/hls.min.js`), so there is no separate video band or side player.
+The hero itself is the video: a full-bleed background behind the **AIM HIGH** headline, the five-paths statement, and the mission paragraph. There is no play control and no separate band or side player. The video is marked `autoplay muted loop` and plays as soon as the page loads; the one source caption reads **Stream provided by DVIDS. The mission video plays automatically; sound is off by browser policy.** The stream is loaded through a local master playlist, `assets/video/791123-master.m3u8`, and [hls.js](https://github.com/video-dev/hls.js/) (`assets/js/hls.min.js`); the playlist points to public CloudFront rendition playlists. No video segments are bundled.
 
 The video loops in the background without interaction. Browsers block audible autoplay, so the stream starts muted; this template does not add a play or unmute control. If HLS fails, the player retries once and then links to the video's DVIDS page.
 
 To swap the video, edit `VIDEO_SOURCE` in `assets/js/main.js`:
 
 ```js
-var VIDEO_SOURCE = 'https://api.dvidshub.net/hls/video/791123.m3u8?api_key=YOUR_DVIDS_KEY';
+var VIDEO_SOURCE = 'assets/video/791123-master.m3u8';
 ```
 
 The same value is applied to the hero player. The stream is requested automatically with `autoStartLoad: true` and played muted on manifest parse; no user gesture is required for muted playback.
 
-The DVIDS URL includes a public embed key that was present in the original page. The key is required for the manifest; keep it out of screenshots and chat, and rotate it if you redistribute the stream. The project is static, so there is no server-side config for this key.
-
-Browsers without HLS support (and without native HLS) show a fallback message. The stream remains the source of truth; no video file is bundled. If HLS fails, the player retries once and then links to the video's DVIDS page.
+The local master playlist references public CloudFront rendition playlists; no DVIDS API key is embedded in the project. If HLS fails, the player retries once and then links to the video's DVIDS page.
 
 The hero player script is served as `assets/js/main.js?v=12` and the stylesheet as `assets/css/styles.css?v=22`. The version query prevents a browser from reusing an older script or stylesheet that contains the previous error text. If you change the video, player logic, or front-page styles, bump the `?v=` number in every page's link tags so returning visitors fetch the new files.
 
@@ -82,7 +84,9 @@ Then open <http://127.0.0.1:8080/>. Any static file server works (`npx serve`, `
 │   ├── css/styles.css
 │   ├── js/main.js
 │   ├── js/hls.min.js
-│   └── usaf-mark.svg
+│   ├── usaf-mark.svg
+│   ├── usafbc-logo.svg
+│   ├── usafbc-seal.png
 ├── images/
 │   └── official U.S. Air Force photographs from media.defense.gov (news, leader, and gallery images)
 ├── reference/

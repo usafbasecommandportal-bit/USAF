@@ -144,6 +144,13 @@ svg {
   letter-spacing: 0.04em;
 }
 
+.brand-logo {
+  display: block;
+  height: 40px;
+  width: auto;
+  flex: 0 0 auto;
+}
+
 .brand-text {
   display: grid;
   line-height: 1.1;

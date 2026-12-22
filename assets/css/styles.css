@@ -165,6 +165,13 @@ a:hover {
   flex: 0 0 auto;
 }
 
+.brand-logo {
+  display: block;
+  height: 58px;
+  width: auto;
+  flex: 0 0 auto;
+}
+
 .brand-text {
   display: flex;
   flex-direction: column;

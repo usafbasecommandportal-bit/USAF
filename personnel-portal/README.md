@@ -1,6 +1,6 @@
-# U.S. Air Force Personnel Portal (Demo)
+# USAFBC Personnel Portal (Demo)
 
-A login-protected personnel directory for fictional Air Force personnel. Officers can browse and search the roster; personnel can view their own record; administrators can manage accounts, create/edit/delete records, import CSVs in bulk, view reports, and review audit activity.
+A login-protected personnel directory for the **USAFBC (USAF Base Command portal)** demonstration, using fictional Air Force personnel. Officers can browse and search the roster; personnel can view their own record; administrators can manage accounts, create/edit/delete records, import CSVs in bulk, view reports, and review audit activity.
 
 Personnel records, accounts, session tokens, and the audit log are stored in **PostgreSQL**. The UI is server-rendered EJS with a small static CSS/JS bundle; there is no frontend build step.
 
@@ -219,9 +219,11 @@ personnel-portal/
   deploy/
     Caddyfile, nginx.conf.example, backup.cron, logrotate.conf, README.md
   public/
-    css/app.css
-    js/app.js
-    favicon.svg
+      css/app.css
+      js/app.js
+      favicon.svg
+      usafbc-logo.svg
+      usafbc-seal.png
   test/
     import.test.js       CSV validation and duplicate tests
     password.test.js
