@@ -8,7 +8,7 @@ rm -rf "$BUILD"
 mkdir -p "$BUILD/public"
 cd "$ROOT"
 cp index.html about.html mission-vision.html history.html experience.html \
-   leaders.html news.html photos.html "$BUILD/public/"
+   leaders.html news.html photos.html retirement-leave.html "$BUILD/public/"
 cp -r assets images "$BUILD/public/"
 cp "$ROOT/worker/wrangler.toml" "$ROOT/worker/worker.js" "$BUILD/"
 
