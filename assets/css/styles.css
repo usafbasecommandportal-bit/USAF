@@ -1838,3 +1838,28 @@ html, body {
 .topbar nav a {
   flex: 0 0 auto;
 }
+
+/* gallery-pro-polish */
+.photo-card img {
+  transition: transform 0.25s ease, opacity 0.2s ease;
+}
+
+.photo-card img:hover {
+  transform: scale(1.015);
+}
+
+.photo-strip .photo-card {
+  display: flex;
+  flex-direction: column;
+  padding-right: 16px;
+}
+
+.photo-strip .photo-card:last-child {
+  padding-right: 0;
+}
+
+@media (max-width: 900px) {
+  .photo-strip .photo-card {
+    padding-right: 0;
+  }
+}
