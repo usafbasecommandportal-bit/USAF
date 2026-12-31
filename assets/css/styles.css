@@ -1822,3 +1822,19 @@ a:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* topbar-mobile-clean */
+html, body {
+  overflow-x: hidden;
+}
+
+.topbar nav {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  white-space: nowrap;
+  -webkit-overflow-scrolling: touch;
+}
+
+.topbar nav a {
+  flex: 0 0 auto;
+}
