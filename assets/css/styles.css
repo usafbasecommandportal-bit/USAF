@@ -1669,3 +1669,156 @@ a:hover {
     transition: none !important;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Gallery placement fixes & lightbox viewer
+   -------------------------------------------------------------------------- */
+
+.photo-grid {
+  gap: 28px 24px;
+}
+
+.photo-grid .photo-card {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.photo-card img {
+  object-position: center 20%;
+  background: var(--soft);
+  border-radius: 2px;
+}
+
+.photo-card img.photo-portrait {
+  object-position: center top;
+}
+
+.photo-card figcaption {
+  margin-top: 12px;
+  flex: 1 0 auto;
+}
+
+.photo-feature img {
+  max-height: 70vh;
+  object-fit: contain;
+  margin: 0 auto;
+  background: var(--soft);
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(6, 28, 47, 0.94);
+}
+
+.lightbox[hidden] {
+  display: none;
+}
+
+.lightbox-figure {
+  max-width: min(1040px, 90vw);
+  max-height: 86vh;
+  margin: 0;
+  text-align: center;
+}
+
+.lightbox-figure img {
+  max-width: 100%;
+  max-height: 76vh;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+.lightbox-figure figcaption {
+  margin-top: 12px;
+  font-size: 14px;
+  color: #dce6ef;
+}
+
+.lightbox-close,
+.lightbox-nav {
+  position: absolute;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(6, 28, 47, 0.8);
+  color: #fff;
+  cursor: pointer;
+  font-size: 28px;
+  line-height: 1;
+  width: 44px;
+  height: 44px;
+  border-radius: 2px;
+}
+
+.lightbox-close { top: 20px; right: 20px; }
+.lightbox-prev { left: 20px; top: 50%; transform: translateY(-50%); }
+.lightbox-next { right: 20px; top: 50%; transform: translateY(-50%); }
+
+/* --------------------------------------------------------------------------
+   Retirement & Leave Estimator
+   -------------------------------------------------------------------------- */
+
+.estimator-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.estimator-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--af-blue);
+  padding: 24px;
+}
+
+.estimator-field {
+  margin-bottom: 16px;
+}
+
+.estimator-field label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--af-blue-3);
+  margin-bottom: 6px;
+}
+
+.estimator-field input,
+.estimator-field select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  font-family: var(--font);
+  font-size: 14px;
+  color: var(--ink);
+  background: #fff;
+}
+
+.estimator-result {
+  margin-top: 16px;
+  padding: 16px;
+  background: var(--soft);
+  border-left: 3px solid var(--af-gold);
+}
+
+.estimator-result p {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.estimator-result p:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 800px) {
+  .estimator-grid {
+    grid-template-columns: 1fr;
+  }
+}

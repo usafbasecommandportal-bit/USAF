@@ -34,6 +34,7 @@ import {
 } from './lib/personnel.js';
 import { personFromBody, userFromBody, COMPONENTS, STATUSES, ROLES } from './lib/validate.js';
 import { parsePersonnelCsv } from './lib/import.js';
+import { LEAVE_TYPES, RETIREMENT_SYSTEMS, RETIREMENT_STATUSES, estimateRetiredPay, validateLeaveInput, validateRetirementInput, listLeaveRequests, createLeaveRequest, reviewLeaveRequest, cancelLeaveRequest, listRetirementRecords, upsertRetirementRecord } from './lib/retirement-leave.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -114,8 +115,13 @@ const rateLimitHandler = (req, res) => {
   });
 };
 
-const loginRateLimitStore = new PostgresRateLimitStore({
-  prefix: 'login:',
+const loginIpRateLimitStore = new PostgresRateLimitStore({
+  prefix: 'login:ip:',
+  windowMs: 15 * 60 * 1000
+});
+
+const loginAccountRateLimitStore = new PostgresRateLimitStore({
+  prefix: 'login:account:',
   windowMs: 15 * 60 * 1000
 });
 
@@ -124,7 +130,7 @@ const loginIpLimiter = rateLimit({
   limit: 20,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
-  store: loginRateLimitStore,
+  store: loginIpRateLimitStore,
   handler: rateLimitHandler
 });
 
@@ -134,7 +140,7 @@ const loginAccountLimiter = rateLimit({
   skipSuccessfulRequests: true,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
-  store: loginRateLimitStore,
+  store: loginAccountRateLimitStore,
   keyGenerator: (req) => `${req.ip}:${String(req.body?.email || '').trim().toLowerCase()}`,
   handler: rateLimitHandler
 });
@@ -858,6 +864,119 @@ app.get('/admin/audit', requireAuth, requireRole('admin'), asyncHandler(async (r
      LIMIT 500`
   );
   res.render('admin-audit', { entries: rows });
+}));
+
+app.get('/retirement-leave', requireAuth, asyncHandler(async (req, res) => {
+  const isStaff = req.user.role !== 'personnel';
+  const personnelId = isStaff ? null : req.user.personnel_id;
+  const [leaveRequests, retirementRecords, people] = await Promise.all([
+    listLeaveRequests({ personnelId }),
+    listRetirementRecords({ personnelId }),
+    isStaff ? listPersonnel() : Promise.resolve([])
+  ]);
+  res.render('retirement-leave', {
+    leaveRequests,
+    retirementRecords,
+    people,
+    leaveTypes: LEAVE_TYPES,
+    retirementSystems: RETIREMENT_SYSTEMS,
+    retirementStatuses: RETIREMENT_STATUSES,
+    estimateRetiredPay,
+    message: req.query.msg ? String(req.query.msg) : null,
+    errors: []
+  });
+}));
+
+app.post('/leave-requests', requireAuth, asyncHandler(async (req, res) => {
+  const isStaff = req.user.role !== 'personnel';
+  const personnelId = isStaff ? String(req.body.personnel_id || '').trim() : req.user.personnel_id;
+  const { errors, data } = validateLeaveInput(req.body);
+  if (!personnelId) errors.push('No personnel record linked to this account.');
+  if (errors.length) {
+    const [leaveRequests, retirementRecords, people] = await Promise.all([
+      listLeaveRequests({ personnelId: isStaff ? null : req.user.personnel_id }),
+      listRetirementRecords({ personnelId: isStaff ? null : req.user.personnel_id }),
+      isStaff ? listPersonnel() : Promise.resolve([])
+    ]);
+    return res.status(400).render('retirement-leave', {
+      leaveRequests,
+      retirementRecords,
+      people,
+      leaveTypes: LEAVE_TYPES,
+      retirementSystems: RETIREMENT_SYSTEMS,
+      retirementStatuses: RETIREMENT_STATUSES,
+      estimateRetiredPay,
+      message: null,
+      errors
+    });
+  }
+  const created = await createLeaveRequest(personnelId, data);
+  await logAudit(req, {
+    action: 'leave_request.create',
+    entityType: 'leave_request',
+    entityId: String(created.id),
+    details: { personnelId, leave_type: data.leave_type, days_requested: data.days_requested }
+  });
+  res.redirect('/retirement-leave?msg=Leave+request+submitted');
+}));
+
+app.post('/leave-requests/:id/review', requireAuth, requireRole('admin', 'officer'), asyncHandler(async (req, res) => {
+  const decision = req.body.decision === 'approve' ? 'approve' : 'deny';
+  const updated = await reviewLeaveRequest(req.params.id, req.user.id, decision, req.body.review_note || '');
+  if (!updated) return res.redirect('/retirement-leave?msg=Request+not+pending+or+not+found');
+  await logAudit(req, {
+    action: `leave_request.${updated.status}`,
+    entityType: 'leave_request',
+    entityId: String(updated.id),
+    details: { personnelId: updated.personnel_id }
+  });
+  res.redirect('/retirement-leave?msg=Leave+request+' + updated.status);
+}));
+
+app.post('/leave-requests/:id/cancel', requireAuth, asyncHandler(async (req, res) => {
+  const personnelId = req.user.role === 'personnel' ? req.user.personnel_id : null;
+  const updated = await cancelLeaveRequest(req.params.id, personnelId);
+  if (!updated) return res.redirect('/retirement-leave?msg=Cannot+cancel+request');
+  await logAudit(req, {
+    action: 'leave_request.cancel',
+    entityType: 'leave_request',
+    entityId: String(updated.id),
+    details: { personnelId: updated.personnel_id }
+  });
+  res.redirect('/retirement-leave?msg=Leave+request+cancelled');
+}));
+
+app.post('/retirement', requireAuth, asyncHandler(async (req, res) => {
+  const isStaff = req.user.role !== 'personnel';
+  const personnelId = isStaff ? String(req.body.personnel_id || '').trim() : req.user.personnel_id;
+  const { errors, data } = validateRetirementInput(req.body);
+  if (!personnelId) errors.push('No personnel record linked to this account.');
+  if (errors.length) {
+    const [leaveRequests, retirementRecords, people] = await Promise.all([
+      listLeaveRequests({ personnelId: isStaff ? null : req.user.personnel_id }),
+      listRetirementRecords({ personnelId: isStaff ? null : req.user.personnel_id }),
+      isStaff ? listPersonnel() : Promise.resolve([])
+    ]);
+    return res.status(400).render('retirement-leave', {
+      leaveRequests,
+      retirementRecords,
+      people,
+      leaveTypes: LEAVE_TYPES,
+      retirementSystems: RETIREMENT_SYSTEMS,
+      retirementStatuses: RETIREMENT_STATUSES,
+      estimateRetiredPay,
+      message: null,
+      errors
+    });
+  }
+  await upsertRetirementRecord(personnelId, data);
+  await logAudit(req, {
+    action: 'retirement_record.upsert',
+    entityType: 'retirement_record',
+    entityId: personnelId,
+    details: { system: data.system, status: data.status }
+  });
+  res.redirect('/retirement-leave?msg=Retirement+plan+saved');
 }));
 
 app.use((req, res) => {

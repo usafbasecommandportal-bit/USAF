@@ -74,3 +74,32 @@ CREATE INDEX IF NOT EXISTS personnel_component_idx ON personnel (component);
 CREATE UNIQUE INDEX IF NOT EXISTS users_personnel_id_idx
   ON users (personnel_id)
   WHERE personnel_id IS NOT NULL;
+CREATE TABLE IF NOT EXISTS leave_requests (
+  id BIGSERIAL PRIMARY KEY,
+  personnel_id TEXT NOT NULL REFERENCES personnel(id) ON DELETE CASCADE,
+  leave_type TEXT NOT NULL CHECK (leave_type IN ('annual', 'emergency', 'parental', 'terminal', 'convalescent', 'ptdy')),
+  start_date DATE NOT NULL,
+  end_date DATE NOT NULL,
+  days_requested NUMERIC(5,1) NOT NULL CHECK (days_requested > 0),
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'denied', 'cancelled')),
+  reason TEXT NOT NULL DEFAULT '',
+  reviewer_id BIGINT REFERENCES users(id) ON DELETE SET NULL,
+  review_note TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS leave_requests_personnel_idx ON leave_requests (personnel_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS leave_requests_status_idx ON leave_requests (status, start_date);
+
+CREATE TABLE IF NOT EXISTS retirement_records (
+  personnel_id TEXT PRIMARY KEY REFERENCES personnel(id) ON DELETE CASCADE,
+  system TEXT NOT NULL DEFAULT 'BRS' CHECK (system IN ('BRS', 'High-36', 'Reserve')),
+  service_years NUMERIC(4,1) NOT NULL DEFAULT 0 CHECK (service_years >= 0 AND service_years <= 50),
+  base_pay_monthly NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (base_pay_monthly >= 0),
+  tsp_percent NUMERIC(4,1) NOT NULL DEFAULT 5 CHECK (tsp_percent >= 0 AND tsp_percent <= 100),
+  target_date DATE,
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'planning', 'submitted', 'approved', 'retired')),
+  notes TEXT NOT NULL DEFAULT '',
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

@@ -1,0 +1,171 @@
+<%- include('partials/head', { title: 'Retirement & Leave' }) %>
+<body class="page-dashboard">
+  <%- include('partials/header') %>
+
+  <main id="main" class="shell">
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Personnel Tracking</p>
+        <h1>Retirement &amp; Leave</h1>
+        <p>Submit and track fictional demo leave requests and retirement planning records stored in PostgreSQL.</p>
+      </div>
+      <a class="btn btn-secondary" href="/dashboard">Back to dashboard</a>
+    </div>
+
+    <% if (message) { %>
+      <div class="card" role="status"><p><strong><%= message %></strong></p></div>
+    <% } %>
+    <% if (errors && errors.length) { %>
+      <div class="card" role="alert">
+        <% errors.forEach((err) => { %><p><%= err %></p><% }) %>
+      </div>
+    <% } %>
+
+    <section class="dashboard-grid">
+      <div class="card card-rule">
+        <h2>Submit leave request</h2>
+        <form method="post" action="/leave-requests" class="stack-form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <% if (user.role !== 'personnel') { %>
+            <label>Personnel member
+              <select name="personnel_id" required>
+                <% people.forEach((p) => { %>
+                  <option value="<%= p.id %>"><%= p.rank %> <%= p.name %> (<%= p.id %>)</option>
+                <% }) %>
+              </select>
+            </label>
+          <% } %>
+          <label>Leave type
+            <select name="leave_type" required>
+              <% leaveTypes.forEach((t) => { %>
+                <option value="<%= t %>"><%= t.charAt(0).toUpperCase() + t.slice(1) %></option>
+              <% }) %>
+            </select>
+          </label>
+          <label>Start date <input type="date" name="start_date" required></label>
+          <label>End date <input type="date" name="end_date" required></label>
+          <label>Reason / notes <textarea name="reason" rows="2" maxlength="500" placeholder="Optional details"></textarea></label>
+          <button class="btn btn-primary" type="submit">Submit leave request</button>
+        </form>
+      </div>
+
+      <div class="card card-rule">
+        <h2>Retirement plan</h2>
+        <% const myPlan = user.role === 'personnel' ? (retirementRecords[0] || null) : null; %>
+        <form method="post" action="/retirement" class="stack-form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <% if (user.role !== 'personnel') { %>
+            <label>Personnel member
+              <select name="personnel_id" required>
+                <% people.forEach((p) => { %>
+                  <option value="<%= p.id %>"><%= p.rank %> <%= p.name %> (<%= p.id %>)</option>
+                <% }) %>
+              </select>
+            </label>
+          <% } %>
+          <label>System
+            <select name="system" required>
+              <% retirementSystems.forEach((sys) => { %>
+                <option value="<%= sys %>" <%= myPlan && myPlan.system === sys ? 'selected' : '' %>><%= sys %></option>
+              <% }) %>
+            </select>
+          </label>
+          <label>Service years <input type="number" step="0.5" min="0" max="50" name="service_years" value="<%= myPlan ? myPlan.service_years : 20 %>" required></label>
+          <label>Est. High-36 monthly base pay ($) <input type="number" step="100" min="0" max="50000" name="base_pay_monthly" value="<%= myPlan ? myPlan.base_pay_monthly : 5800 %>" required></label>
+          <label>TSP contribution (%) <input type="number" step="0.5" min="0" max="100" name="tsp_percent" value="<%= myPlan ? myPlan.tsp_percent : 5 %>" required></label>
+          <label>Target retirement date <input type="date" name="target_date" value="<%= myPlan && myPlan.target_date ? new Date(myPlan.target_date).toISOString().slice(0,10) : '' %>"></label>
+          <label>Status
+            <select name="status" required>
+              <% retirementStatuses.forEach((st) => { %>
+                <option value="<%= st %>" <%= myPlan && myPlan.status === st ? 'selected' : '' %>><%= st %></option>
+              <% }) %>
+            </select>
+          </label>
+          <label>Notes <textarea name="notes" rows="2" maxlength="1000"><%= myPlan ? myPlan.notes : '' %></textarea></label>
+          <button class="btn btn-primary" type="submit">Save retirement plan</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Leave requests</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Member</th><th>Type</th><th>Dates</th><th>Days</th><th>Status</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (!leaveRequests.length) { %>
+              <tr><td colspan="6" class="muted">No leave requests recorded yet.</td></tr>
+            <% } %>
+            <% leaveRequests.forEach((lr) => { %>
+              <tr>
+                <td><%= lr.personnel_rank %> <%= lr.personnel_name %></td>
+                <td><%= lr.leave_type %></td>
+                <td><%= new Date(lr.start_date).toISOString().slice(0,10) %> to <%= new Date(lr.end_date).toISOString().slice(0,10) %></td>
+                <td><%= lr.days_requested %></td>
+                <td><%= lr.status %><% if (lr.reviewer_name) { %><br><small class="muted">by <%= lr.reviewer_name %></small><% } %></td>
+                <td>
+                  <% if (lr.status === 'pending') { %>
+                    <% if (user.role !== 'personnel') { %>
+                      <form method="post" action="/leave-requests/<%= lr.id %>/review" class="inline-form">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <input type="hidden" name="decision" value="approve">
+                        <button class="btn btn-secondary" type="submit">Approve</button>
+                      </form>
+                      <form method="post" action="/leave-requests/<%= lr.id %>/review" class="inline-form">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <input type="hidden" name="decision" value="deny">
+                        <button class="link-button" type="submit">Deny</button>
+                      </form>
+                    <% } %>
+                    <form method="post" action="/leave-requests/<%= lr.id %>/cancel" class="inline-form">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <button class="link-button" type="submit">Cancel</button>
+                    </form>
+                  <% } else { %>
+                    <span class="muted">&mdash;</span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Retirement records</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Member</th><th>System</th><th>Years</th><th>Est. retired pay</th><th>TSP %</th><th>Target</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (!retirementRecords.length) { %>
+              <tr><td colspan="7" class="muted">No retirement plans saved yet.</td></tr>
+            <% } %>
+            <% retirementRecords.forEach((rec) => {
+                 const est = estimateRetiredPay(rec.system, rec.service_years, rec.base_pay_monthly); %>
+              <tr>
+                <td><%= rec.personnel_rank %> <%= rec.personnel_name %></td>
+                <td><%= rec.system %></td>
+                <td><%= rec.service_years %></td>
+                <td>$<%= est.monthly.toLocaleString() %> / mo (<%= est.multiplierPct %>%)</td>
+                <td><%= rec.tsp_percent %>%</td>
+                <td><%= rec.target_date ? new Date(rec.target_date).toISOString().slice(0,10) : 'TBD' %></td>
+                <td><%= rec.status %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <%- include('partials/footer') %>
+</body>
+</html>

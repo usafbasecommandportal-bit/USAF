@@ -41,6 +41,7 @@
             <div><dt>Phone</dt><dd><%= person.phone %></dd></div>
           </dl>
           <a class="btn btn-primary" href="/personnel/<%= person.id %>">View my profile</a>
+          <a class="btn btn-secondary" href="/retirement-leave">Retirement &amp; Leave</a>
         </div>
         <aside class="profile-aside">
           <div class="card">
@@ -79,6 +80,7 @@
           <h2>Directory</h2>
           <p>Browse the fictional roster, filter by component and status, and open an individual record.</p>
           <a class="btn btn-primary" href="/roster">Open roster</a>
+          <a class="btn btn-secondary" href="/retirement-leave">Retirement &amp; Leave</a>
         </div>
         <% if (user.role === 'admin') { %>
           <div class="card card-rule">
